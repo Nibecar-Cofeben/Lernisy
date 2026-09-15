@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <script>
+      (function() {
+        var h = window.location.hostname;
+        if (h === 'nibecar-cofeben.web.app' || h === 'nibecarcofeben.web.app') {
+          window.location.replace('https://nibecarcofeben.com' + window.location.pathname + window.location.search + window.location.hash);
+        } else if (h === 'lernisy-nibecarcofeben.web.app') {
+          window.location.replace('https://lernisy.nibecarcofeben.com' + window.location.pathname + window.location.search + window.location.hash);
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lernisy · Plataforma Educativa Gamificada</title>
+    <meta name="description" content="Lernisy es la plataforma educativa de aprendizaje interactivo y colaborativo de Nibecar Cofeben con juegos, desafíos curriculares, tareas y aulas virtuales.">
+    <link rel="canonical" href="https://nibecarcofeben.com/lernisy/">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5JFCKEP88V"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-5JFCKEP88V');
+    </script>
+
+        <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favico.png">
+    <link rel="apple-touch-icon" href="favico.png">
+
+    <!-- Firebase App, Auth & Firestore Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans, Inter, Press Start 2P -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Press+Start+2P&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Hoja de Estilos Moderna -->
+    <link rel="stylesheet" href="style.css?v=vB1.01">
+</head>
+<body class="theme-oscuro lang-es">
+
+    <!-- APLICACIÓN PRINCIPAL LERNISY (ECOSISTEMA INTEGRAL) -->
+    <div class="app app-shell full-layout" id="app">
+
+        <!-- NAVEGACIÓN SUPERIOR FLOTANTE DE CRISTAL (SERENA, MODERNA Y ESPACIOSA) -->
+        <header class="lernisy-navbar" id="lernisyNavbar">
+            <div class="nav-container">
+                <!-- Marca Izquierda con Logo Transparente -->
+                <div class="nav-brand" onclick="showScreen('main')">
+                    <img src="lernisy_logo.png" alt="Lernisy" class="nav-brand-logo">
+                    <div class="nav-brand-info">
+                        <span class="nav-brand-title">Lernisy</span>
+                        <span class="nav-brand-tag">Academia Digital</span>
+                    </div>
+                </div>
+
+                <!-- Píldoras Centrales de Navegación -->
+                <nav class="nav-pills-bar">
+                    <button class="nav-pill active" id="sideNavMain" onclick="showScreen('main')">
+                        <i class="fas fa-home"></i> <span>Inicio</span>
+                    </button>
+                    <button class="nav-pill" id="sideNavAulas" onclick="showScreen('aulas')">
+                        <i class="fas fa-chalkboard-teacher"></i> <span>Aulas Privadas</span>
+                        <span class="pill-badge" id="sidebarAulasCount">0</span>
+                    </button>
+                    <button class="nav-pill" id="sideNavBanco" onclick="showScreen('banco-examenes')">
+                        <i class="fas fa-file-signature"></i> <span>Banco de Exámenes</span>
+                    </button>
+                    <a href="/lernisy/code/" target="_blank" class="nav-pill code-pill">
+                        <i class="fas fa-laptop-code"></i> <span>Lernisy Code IDE</span>
+                        <i class="fas fa-external-link-alt" style="font-size:0.6rem; opacity:0.7;"></i>
+                    </a>
+                    <button class="nav-pill" id="sideNavCurriculo" onclick="showScreen('school-levels')">
+                        <i class="fas fa-book-reader"></i> <span>Curricular</span>
+                    </button>
+                    <button class="nav-pill" id="sideNavIdiomas" onclick="showScreen('idiomas')">
+                        <i class="fas fa-language"></i> <span>Idiomas</span>
+                    </button>
+                    <button class="nav-pill" id="sideNavRanking" onclick="showScreen('ranking')">
+                        <i class="fas fa-trophy"></i> <span>Ranking</span>
+                    </button>
+                </nav>
+
+                <!-- Área Derecha: Estadísticas, Acciones y Perfil -->
+                <div class="nav-actions">
+                    <!-- Estadísticas Rápidas del Usuario -->
+                    <div class="user-stats-pill" onclick="showScreen('profile')" title="Ver mi Nivel y Experiencia">
+                        <span class="stat-pill-item"><i class="fas fa-crown"></i> Nvl <span id="headerLevel">1</span></span>
+                        <span class="stat-pill-sep">·</span>
+                        <span class="stat-pill-item xp"><i class="fas fa-bolt"></i> <span id="headerPoints">0</span> XP</span>
+                        <span class="stat-pill-sep">·</span>
+                        <span class="stat-pill-item streak"><i class="fas fa-fire"></i> <span id="headerStreak">1</span>d</span>
+                    </div>
+
+                    <!-- Audio Toggle -->
+                    <button class="nav-icon-btn" id="audioToggleBtn" onclick="toggleAudio()" title="Activar/Silenciar Efectos de Sonido">
+                        <i class="fas fa-volume-up" id="audioIcon"></i>
+                    </button>
+
+                    <!-- Theme Toggle -->
+                    <button class="nav-icon-btn" onclick="cycleTheme()" title="Cambiar Tema Visual">
+                        <i class="fas fa-palette"></i>
+                    </button>
+
+                    <!-- Notificaciones -->
+                    <button class="nav-icon-btn" onclick="toggleNotifications()" title="Notificaciones">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge" style="display:none;">0</span>
+                    </button>
+
+                    <!-- Chip de Usuario -->
+                    <div class="nav-user-chip" onclick="toggleUserMenu()" title="Mi Cuenta y Perfil">
+                        <div class="nav-user-avatar" id="avatarDisplay">🎓</div>
+                        <div class="nav-user-details">
+                            <span class="nav-user-nick" id="sidebarUserNick">@estudiante</span>
+                            <span class="nav-user-role" id="sidebarUserRole">Estudiante</span>
+                        </div>
+                    </div>
+
+                    <!-- Botón Hamburguesa Móvil -->
+                    <button class="mobile-menu-btn" onclick="toggleMobileMenu()" title="Menú de Navegación">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MENÚ LATERAL / DROPDOWN DE USUARIO -->
+        <div class="login-card" id="loginDropdown" style="display:none; position:fixed; top:75px; right:24px; z-index:1100; width:280px; padding:16px;">
+            <div id="guest-menu">
+                <div style="text-align:center; padding:10px 0;">
+                    <i class="fas fa-user-circle" style="font-size:3rem; color:var(--primary); margin-bottom:8px;"></i>
+                    <h4 style="margin-bottom:4px;">Modo Invitado</h4>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">Inicia sesión para guardar tu avance en la nube</p>
+                    <button class="login-option" onclick="redirectToLogin()"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</button>
+                </div>
+            </div>
+            <div id="authenticated-menu" style="display:none;">
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border-color);">
+                    <div class="ranking-row-avatar" style="background:var(--primary); font-size:1.1rem; width:44px; height:44px;" id="userInfoDisplay">U</div>
+                    <div>
+                        <h4 id="settingsUserName" style="font-size:0.95rem; margin-bottom:2px;">Usuario</h4>
+                        <span id="settingsUserRole" style="font-size:0.75rem; background:var(--primary-light); color:var(--primary); padding:2px 8px; border-radius:10px; font-weight:700;">Estudiante</span>
+                    </div>
+                </div>
+                <button class="quiz-option-btn" style="width:100%; margin-bottom:6px;" onclick="showScreen('profile')"><i class="fas fa-id-badge"></i> Mi Perfil y Logros</button>
+                <button class="quiz-option-btn" style="width:100%; margin-bottom:6px;" onclick="showScreen('settings')"><i class="fas fa-cog"></i> Configuración</button>
+                <button class="quiz-option-btn" style="width:100%; color:var(--accent-rose);" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <!-- PANEL DE NOTIFICACIONES -->
+        <div class="login-card" id="notificationsPanel" style="display:none; position:fixed; top:75px; right:70px; z-index:1100; width:320px; max-height:400px; overflow-y:auto; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4 style="font-size:0.95rem;"><i class="fas fa-bell"></i> Notificaciones</h4>
+                <button style="background:none; border:none; color:var(--primary); font-size:0.78rem; font-weight:700; cursor:pointer;" onclick="markAllNotifRead()">Marcar leídas</button>
+            </div>
+            <div id="notificationsList">
+                <p style="font-size:0.85rem; color:var(--text-muted); text-align:center; padding:16px 0;">No tienes notificaciones pendientes.</p>
+            </div>
+        </div>
+
+        <!-- MENÚ DE CREACIÓN RÁPIDA (FAB) -->
+        <div class="login-card" id="createMenu" style="display:none; position:fixed; bottom:85px; left:50%; transform:translateX(-50%); z-index:95; width:280px; padding:14px;">
+            <h4 style="font-size:0.92rem; margin-bottom:10px; text-align:center;"><i class="fas fa-sparkles"></i> ¿Qué deseas crear?</h4>
+            <button class="quiz-option-btn" id="fabClasses" style="width:100%; margin-bottom:6px;" onclick="showScreen('create-class-step1')"><i class="fas fa-book-open"></i> Nueva Clase o Lección</button>
+            <button class="quiz-option-btn" id="fabTasks" style="width:100%; margin-bottom:6px;" onclick="showScreen('create-task')"><i class="fas fa-tasks"></i> Nueva Tarea o Reto</button>
+            <button class="quiz-option-btn" id="fabTutorials" style="width:100%; margin-bottom:6px;" onclick="showScreen('create-wordwall')"><i class="fas fa-globe"></i> Embeber Juego Wordwall</button>
+            <button class="quiz-option-btn" id="fabGames" style="width:100%; margin-bottom:6px;" onclick="showScreen('create-game')"><i class="fas fa-gamepad"></i> Nuevo Minijuego</button>
+        </div>
+
+        <!-- CONTENEDOR PRINCIPAL FLUIDO -->
+        <div class="app-main full-width">
+
+            <!-- 1. PANTALLA PRINCIPAL (MAIN DASHBOARD) -->
+            <!-- 1. PANTALLA PRINCIPAL (MAIN DASHBOARD) -->
+            <section id="main-screen" class="screen active">
+                <div class="lernisy-portal-container">
+                    <!-- Brand Central Emblemático (Sin fondo rosa, glifo transparente) -->
+                    <div class="portal-brand">
+                        <div class="portal-logo-glow" title="Lernisy">
+                            <img src="lernisy_logo.png" alt="Lernisy Logo" class="portal-logo-img">
+                        </div>
+                        <h1 class="portal-title">LERNISY</h1>
+                        <p class="portal-subtitle">Academia Digital & Código</p>
+                    </div>
+
+                    <!-- Botones Principales Claros y Espaciosos -->
+                    <div class="portal-actions-grid">
+                        <div class="portal-btn primary" onclick="showScreen('aulas')">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <div class="btn-text">
+                                <span class="btn-title">Aulas Privadas</span>
+                                <span class="btn-sub">Salones con código único, profesor y alumnos</span>
+                            </div>
+                        </div>
+
+                        <div class="portal-btn accent-cyan" onclick="showScreen('banco-examenes')">
+                            <i class="fas fa-file-signature"></i>
+                            <div class="btn-text">
+                                <span class="btn-title">Banco de Exámenes</span>
+                                <span class="btn-sub">Evaluaciones oficiales autocorregibles</span>
+                            </div>
+                        </div>
+
+                        <div class="portal-btn accent-code" onclick="window.open('/lernisy/code/', '_blank')">
+                            <i class="fas fa-laptop-code"></i>
+                            <div class="btn-text">
+                                <span class="btn-title">Lernisy Code IDE</span>
+                                <span class="btn-sub">Editor de código en tiempo real con temario</span>
+                            </div>
+                        </div>
+
+                        <div class="portal-btn secondary" onclick="showScreen('school-levels')">
+                            <i class="fas fa-book-reader"></i>
+                            <div class="btn-text">
+                                <span class="btn-title">Plan Curricular</span>
+                                <span class="btn-sub">Primaria, Secundaria y Universidad</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fila de Inspiración / Áreas de Estudio -->
+                    <div class="portal-inspo-section">
+                        <div class="portal-inspo-header">
+                            <span>Inspiración · Áreas de Aprendizaje</span>
+                        </div>
+                        <div class="portal-inspo-scroll">
+                            <div class="portal-inspo-card" onclick="startExamRunner('mat-alg-01')">
+                                <span class="inspo-badge math">Matemática</span>
+                                <h4>Álgebra y Ecuaciones</h4>
+                                <p>Sistemas 2x2 y polinomios</p>
+                            </div>
+                            <div class="portal-inspo-card" onclick="startExamRunner('prog-fund-01')">
+                                <span class="inspo-badge code">Programación</span>
+                                <h4>Algoritmos & JS</h4>
+                                <p>Lógica, arreglos y bucles</p>
+                            </div>
+                            <div class="portal-inspo-card" onclick="startExamRunner('fis-cin-01')">
+                                <span class="inspo-badge phys">Física</span>
+                                <h4>Leyes de Newton</h4>
+                                <p>Cinemática y movimiento</p>
+                            </div>
+                            <div class="portal-inspo-card" onclick="showScreen('idiomas')">
+                                <span class="inspo-badge lang">Idiomas</span>
+                                <h4>Inglés Esencial</h4>
+                                <p>Fonética y vocabulario</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Minimalista con Versión vB1.01 -->
+                    <div class="portal-footer">
+                        <span class="portal-version">vB1.01</span>
+                        <span class="portal-brand-footer">nibecar cofeben</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. PANTALLA NIVELES ESCOLARES -->
+            <section id="school-levels-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Volver al Inicio</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Niveles Educativos</h2>
+                </div>
+                <div class="cards-grid">
+                    <div class="card pulse-hover" onclick="selectLevel('primaria')">
+                        <div class="card-icon green"><i class="fas fa-child"></i></div>
+                        <div class="card-info">
+                            <h3>Nivel Primario</h3>
+                            <p>1° a 7° grado · Fundamentos y curiosidad</p>
+                        </div>
+                    </div>
+                    <div class="card pulse-hover" onclick="selectLevel('secundaria')">
+                        <div class="card-icon blue"><i class="fas fa-user-graduate"></i></div>
+                        <div class="card-info">
+                            <h3>Nivel Secundario</h3>
+                            <p>1° a 5° año · Ciencias, Humanidades y Arte</p>
+                        </div>
+                    </div>
+                    <div class="card pulse-hover" onclick="selectLevel('universitario')">
+                        <div class="card-icon purple"><i class="fas fa-university"></i></div>
+                        <div class="card-info">
+                            <h3>Nivel Universitario</h3>
+                            <p>Cálculo, Programación y Ciencias Avanzadas</p>
+                        </div>
+                    </div>
+                    <div class="card pulse-hover" onclick="selectLevel('particular')">
+                        <div class="card-icon gold"><i class="fas fa-laptop-code"></i></div>
+                        <div class="card-info">
+                            <h3>Cursos & Talleres</h3>
+                            <p>Idiomas, Habilidades y Tecnología</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. PANTALLA CURSOS / AÑOS (GRADES) -->
+            <section id="grades-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('school-levels')"><i class="fas fa-arrow-left"></i> Cambiar Nivel</button>
+                    <h2 id="gradeLevelName" style="font-size:1.35rem; font-weight:800;">Secundaria</h2>
+                </div>
+                <p style="color:var(--text-muted); margin-bottom:16px;">Selecciona el año escolar para ver las materias disponibles:</p>
+                <div class="cards-grid" id="gradesList"></div>
+            </section>
+
+            <!-- 4. PANTALLA MATERIAS (SUBJECTS) -->
+            <section id="subjects-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('grades')"><i class="fas fa-arrow-left"></i> Cambiar Grado</button>
+                    <h2 id="subjectGradeName" style="font-size:1.35rem; font-weight:800;">1° Año</h2>
+                </div>
+                <p style="color:var(--text-muted); margin-bottom:16px;">Elige la materia que deseas estudiar:</p>
+                <div class="cards-grid" id="subjectsList"></div>
+            </section>
+
+            <!-- 5. PANTALLA LISTA DE CLASES (CLASSES) -->
+            <section id="classes-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('subjects')"><i class="fas fa-arrow-left"></i> Cambiar Materia</button>
+                    <h2 id="className" style="font-size:1.35rem; font-weight:800;">Matemática</h2>
+                </div>
+                <div class="games-hub-tabs" style="margin-bottom:18px;">
+                    <button class="game-tab-btn active" onclick="filterClassesTab('official', this)"><i class="fas fa-certificate"></i> Lecciones Oficiales</button>
+                    <button class="game-tab-btn" onclick="filterClassesTab('community', this)"><i class="fas fa-users"></i> Comunidad</button>
+                </div>
+                <div class="cards-grid" id="classesList"></div>
+            </section>
+
+            <!-- 6. PANTALLA DETALLE DE CLASE INTERACTIVA -->
+            <section id="class-detail-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('classes')"><i class="fas fa-arrow-left"></i> Volver a Clases</button>
+                    <div id="detailAssignBtnContainer"></div>
+                    <div id="detailDeleteBtnContainer"></div>
+                </div>
+
+                <div class="lesson-content-box">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                        <span class="challenge-badge" id="detailMeta"><i class="fas fa-check-circle"></i> Lección Oficial</span>
+                    </div>
+                    <h1 id="detailTitle" style="font-size:1.85rem; font-weight:800; margin-bottom:16px; color:var(--text-primary);">Título de la Clase</h1>
+                    <div id="detailContent">
+                        <p>Cargando contenido de la clase...</p>
+                    </div>
+                </div>
+
+                <!-- Sección de Práctica & Quiz Interactivo -->
+                <div class="interactive-quiz-section" id="exerciseSection">
+                    <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:16px; display:flex; align-items:center; gap:10px;">
+                        <i class="fas fa-pen-nib" style="color:var(--primary);"></i> Práctica Interactiva
+                    </h3>
+                    <div id="classQuizContainer">
+                        <!-- Preguntas interactivas inyectadas aquí -->
+                    </div>
+                </div>
+
+                <!-- Barra de Completar Lección -->
+                <div class="complete-lesson-bar">
+                    <div>
+                        <h4 style="font-size:1.05rem; font-weight:700; margin-bottom:2px;">¿Completaste esta lección?</h4>
+                        <p style="font-size:0.86rem; color:var(--text-muted);">Suma +50 XP y avanza en tu meta semanal</p>
+                    </div>
+                    <button class="btn-complete-lesson" onclick="completeCurrentLesson()">
+                        <i class="fas fa-check-double"></i> Marcar como Completada
+                    </button>
+                </div>
+            </section>
+
+            <!-- 7. PANTALLA LERNISY GAMES HUB (EN VIVO) -->
+            <section id="games-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Volver al Inicio</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;"><i class="fas fa-gamepad" style="color:var(--secondary);"></i> Lernisy Games Hub</h2>
+                </div>
+
+                <!-- Pestañas de Navegación de Minijuegos -->
+                <div class="games-hub-tabs">
+                    <button class="game-tab-btn active" onclick="switchGameMode('trivia', this)"><i class="fas fa-bolt"></i> Trivia Flash</button>
+                    <button class="game-tab-btn" onclick="switchGameMode('hangman', this)"><i class="fas fa-puzzle-piece"></i> Ahorcado</button>
+                    <button class="game-tab-btn" onclick="switchGameMode('memotest', this)"><i class="fas fa-clone"></i> Memotest</button>
+                    <button class="game-tab-btn" onclick="switchGameMode('math', this)"><i class="fas fa-calculator"></i> Cálculo 60s</button>
+                    <button class="game-tab-btn" onclick="switchGameMode('wordwall', this)"><i class="fas fa-globe"></i> Wordwall & Más</button>
+                </div>
+
+                <!-- 7.1 Juego en Vivo: Trivia Flash -->
+                <div class="playable-game-container" id="gameTriviaContainer">
+                    <div class="game-top-bar">
+                        <div class="game-hud-chip"><i class="fas fa-stopwatch"></i> Tiempo: <span id="triviaTimeLeft">15</span>s</div>
+                        <div class="game-hud-chip" style="color:var(--accent-amber);"><i class="fas fa-fire"></i> Racha: <span id="triviaStreak">0</span>x</div>
+                        <div class="game-hud-chip" style="color:var(--primary);"><i class="fas fa-star"></i> Puntos: <span id="triviaScore">0</span></div>
+                    </div>
+                    <div class="trivia-timer-bar-wrap">
+                        <div class="trivia-timer-bar" id="triviaTimerBar"></div>
+                    </div>
+                    <div class="trivia-box">
+                        <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;" id="triviaQuestionCounter">Pregunta 1 de 10</div>
+                        <div class="trivia-question-text" id="triviaQuestionText">¿Cuál es el planeta más grande de nuestro sistema solar?</div>
+                        <div class="trivia-options-grid" id="triviaOptionsGrid"></div>
+                        <div id="triviaFeedback" class="quiz-feedback" style="margin-top:16px;"></div>
+                    </div>
+                </div>
+
+                <!-- 7.2 Juego en Vivo: Ahorcado Científico -->
+                <div class="playable-game-container" id="gameHangmanContainer" style="display:none;">
+                    <div class="game-top-bar">
+                        <div class="game-hud-chip"><i class="fas fa-heart" style="color:var(--accent-rose);"></i> Vidas: <span id="hangmanLives">6</span></div>
+                        <div class="game-hud-chip"><i class="fas fa-trophy"></i> Aciertos: <span id="hangmanWins">0</span></div>
+                        <button class="back-btn" onclick="initHangmanGame()"><i class="fas fa-redo"></i> Nueva Palabra</button>
+                    </div>
+                    <div class="hangman-box">
+                        <div class="hangman-drawing" id="hangmanArt">
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========
+                        </div>
+                        <div class="hangman-hint" id="hangmanHint">Pista: Concepto de Física</div>
+                        <div class="hangman-word" id="hangmanWordDisplay">_ _ _ _ _ _ _</div>
+                        <div class="hangman-keyboard" id="hangmanKeyboard"></div>
+                        <div id="hangmanFeedback" class="quiz-feedback"></div>
+                    </div>
+                </div>
+
+                <!-- 7.3 Juego en Vivo: Memotest de Conceptos -->
+                <div class="playable-game-container" id="gameMemotestContainer" style="display:none;">
+                    <div class="game-top-bar">
+                        <div class="game-hud-chip"><i class="fas fa-hand-pointer"></i> Movimientos: <span id="memotestMoves">0</span></div>
+                        <div class="game-hud-chip"><i class="fas fa-check-circle" style="color:var(--accent-emerald);"></i> Parejas: <span id="memotestPairs">0</span>/8</div>
+                        <button class="back-btn" onclick="initMemotestGame()"><i class="fas fa-redo"></i> Reiniciar</button>
+                    </div>
+                    <div class="memotest-grid" id="memotestGrid"></div>
+                    <div id="memotestFeedback" class="quiz-feedback" style="margin-top:16px; text-align:center;"></div>
+                </div>
+
+                <!-- 7.4 Juego en Vivo: Cálculo Mental 60s -->
+                <div class="playable-game-container" id="gameMathContainer" style="display:none;">
+                    <div class="game-top-bar">
+                        <div class="game-hud-chip"><i class="fas fa-hourglass-half"></i> Tiempo: <span id="mathTimeLeft">60</span>s</div>
+                        <div class="game-hud-chip"><i class="fas fa-bullseye"></i> Aciertos: <span id="mathScore">0</span></div>
+                        <div class="game-hud-chip" style="color:var(--accent-amber);"><i class="fas fa-crown"></i> Récord: <span id="mathHighScore">0</span></div>
+                    </div>
+                    <div class="math-sprint-box">
+                        <div class="math-problem" id="mathProblemDisplay">7 × 8 = ?</div>
+                        <div class="math-input-wrapper">
+                            <input type="number" class="math-input" id="mathAnswerInput" placeholder="?" autocomplete="off">
+                            <button class="btn-complete-lesson" onclick="checkMathAnswer()">Enviar</button>
+                        </div>
+                        <div id="mathFeedback" class="quiz-feedback"></div>
+                        <button class="back-btn" id="startMathSprintBtn" style="margin-top:14px;" onclick="startMathSprint()"><i class="fas fa-play"></i> Comenzar Reto</button>
+                    </div>
+                </div>
+
+                <!-- 7.5 Catálogo de Juegos Wordwall -->
+                <div id="gameWordwallContainer" style="display:none;">
+                    <div class="cards-grid" id="allGamesList"></div>
+                </div>
+            </section>
+
+            <!-- 8. PANTALLA TAREAS Y RETOS -->
+            <section id="tasks-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Volver al Inicio</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Tareas y Retos</h2>
+                </div>
+                <div class="games-hub-tabs" style="margin-bottom:18px;">
+                    <button class="game-tab-btn active tab" onclick="filterTasksTab('oficiales', this)"><i class="fas fa-star"></i> Oficiales</button>
+                    <button class="game-tab-btn tab" onclick="filterTasksTab('comunidad', this)"><i class="fas fa-users"></i> De la Comunidad</button>
+                </div>
+                <div class="cards-grid" id="tasksList"></div>
+            </section>
+
+            <!-- 8.1 DETALLE DE TAREA -->
+            <section id="task-detail-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('tasks')"><i class="fas fa-arrow-left"></i> Volver a Tareas</button>
+                    <div id="taskAssignBtnContainer"></div>
+                </div>
+                <div class="lesson-content-box">
+                    <div id="taskCertifySection" style="margin-bottom:8px;"></div>
+                    <span class="challenge-badge" id="taskDetailMeta">Oficial · Dificultad Media</span>
+                    <h1 id="taskDetailTitle" style="font-size:1.85rem; font-weight:800; margin:10px 0;">Título de la Tarea</h1>
+                    <div id="taskDetailContent"><p>Detalle de la tarea...</p></div>
+                </div>
+            </section>
+
+            <!-- 9. PANTALLA RANKING Y PODIO -->
+            <section id="ranking-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Volver al Inicio</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;"><i class="fas fa-trophy" style="color:#f59e0b;"></i> Tabla de Clasificación</h2>
+                </div>
+
+                <!-- Podio Top 3 -->
+                <div class="podium-container" id="podiumContainer">
+                    <!-- 2do lugar -->
+                    <div class="podium-place second">
+                        <div class="podium-avatar" style="background:#64748b;">🥈</div>
+                        <div style="font-weight:700; font-size:0.85rem;" id="podiumName2">AstroLearner</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);" id="podiumXp2">1,840 XP</div>
+                        <div class="podium-block">2°</div>
+                    </div>
+                    <!-- 1er lugar -->
+                    <div class="podium-place first">
+                        <i class="fas fa-crown crown-icon"></i>
+                        <div class="podium-avatar" style="background:#f59e0b;">🥇</div>
+                        <div style="font-weight:800; font-size:0.92rem;" id="podiumName1">CyberEinstein</div>
+                        <div style="font-size:0.78rem; color:var(--accent-amber); font-weight:700;" id="podiumXp1">2,650 XP</div>
+                        <div class="podium-block">1°</div>
+                    </div>
+                    <!-- 3er lugar -->
+                    <div class="podium-place third">
+                        <div class="podium-avatar" style="background:#b45309;">🥉</div>
+                        <div style="font-weight:700; font-size:0.85rem;" id="podiumName3">BioGenius</div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);" id="podiumXp3">1,420 XP</div>
+                        <div class="podium-block">3°</div>
+                    </div>
+                </div>
+
+                <!-- Mi Posición Actual -->
+                <div id="myUserRank" style="margin-bottom:16px;"></div>
+
+                <!-- Tabla de Clasificación General -->
+                <div class="ranking-table" id="rankingList"></div>
+            </section>
+
+            <!-- 10. PANTALLA AULAS VIRTUALES -->
+            
+
+            <!-- 10.1 PANTALLA DETALLE DE AULA -->
+            
+
+            <!-- 11. PANTALLA MI PERFIL Y LOGROS -->
+            <section id="profile-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Volver al Inicio</button>
+                    <button class="back-btn" onclick="showScreen('settings')"><i class="fas fa-cog"></i> Configuración</button>
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-avatar-large" id="profileAvatarLarge" onclick="openAvatarPicker()">
+                        <span id="profileAvatarText">🎓</span>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:4px;">
+                            <h2 id="profileName" style="font-size:1.5rem; font-weight:800; margin:0;">Estudiante Aprendiz</h2>
+                            <span class="user-nickname-tag" id="profileNickname">@invitado</span>
+                            <span id="profileRole" class="role-pill estudiante">Estudiante</span>
+                            <span id="profileVerifiedBadge" class="verified-badge verified-estudiante" style="display:none;"><i class="fas fa-check-circle"></i> Verificado</span>
+                        </div>
+                        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:10px;" id="profileBio">Explorando el conocimiento en Lernisy</p>
+                        <div style="display:flex; gap:8px; margin-bottom:12px;">
+                            <button class="back-btn" style="padding:4px 12px; font-size:0.82rem;" onclick="openProfileEditModal()"><i class="fas fa-user-edit"></i> Editar Nickname & Rol</button>
+                            <span id="firestoreSyncStatus" style="font-size:0.8rem; color:var(--accent-emerald); font-weight:700; display:inline-flex; align-items:center; gap:4px;"><i class="fas fa-cloud"></i> Sincronizado</span>
+                        </div>
+                        
+                        <!-- Barra de Progreso XP al siguiente nivel -->
+                        <div style="width:100%; height:12px; background:var(--bg-subtle); border-radius:999px; overflow:hidden; margin-bottom:6px;">
+                            <div id="profileXpBar" style="width:25%; height:100%; background:linear-gradient(90deg, var(--primary), var(--accent)); transition:width 0.4s ease;"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted);">
+                            <span><span id="profileCurrentXp">25</span> / <span id="profileNextLevelXp">100</span> XP</span>
+                            <span>Siguiente nivel: Nvl <span id="profileNextLevel">2</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medallas y Logros Gamificados -->
+                <div class="lesson-content-box" id="achievementsSection">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="font-size:1.15rem; font-weight:800; display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-medal" style="color:var(--accent-amber);"></i> Medallas y Logros (<span id="achievementsCount">0</span>/12)
+                        </h3>
+                    </div>
+                    <div class="achievements-grid" id="achievementsList"></div>
+                </div>
+
+                <!-- Progreso por Materias -->
+                <div class="lesson-content-box" id="progressSection">
+                    <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:12px;">Progreso de Aprendizaje</h3>
+                    <div id="progressBySubject"></div>
+                </div>
+
+                <!-- Historial de Lecciones Completadas -->
+                <div class="lesson-content-box">
+                    <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:12px;">Lecciones Completadas</h3>
+                    <div id="completedClassesList"><p style="color:var(--text-muted);">Aún no has completado ninguna lección.</p></div>
+                </div>
+            </section>
+
+            <!-- 12. PANTALLA CONFIGURACIÓN -->
+            <section id="settings-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Volver al Inicio</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Configuración de Lernisy</h2>
+                </div>
+
+                <div class="lesson-content-box">
+                    <h3 style="font-size:1.12rem; font-weight:700; margin-bottom:14px;"><i class="fas fa-palette"></i> Temas Visuales</h3>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px;" id="themeMenu">
+                        <div class="card pulse-hover" style="padding:14px; text-align:center;" onclick="applyTheme('default')">
+                            <div style="font-size:1.8rem; margin-bottom:6px;">🌌</div>
+                            <h4 style="font-size:0.9rem;">Aurora</h4>
+                        </div>
+                        <div class="card pulse-hover" style="padding:14px; text-align:center;" onclick="applyTheme('neon')">
+                            <div style="font-size:1.8rem; margin-bottom:6px;">⚡</div>
+                            <h4 style="font-size:0.9rem;">Neón</h4>
+                        </div>
+                        <div class="card pulse-hover" style="padding:14px; text-align:center;" onclick="applyTheme('light')">
+                            <div style="font-size:1.8rem; margin-bottom:6px;">☀️</div>
+                            <h4 style="font-size:0.9rem;">Claro</h4>
+                        </div>
+                        <div class="card pulse-hover" style="padding:14px; text-align:center;" onclick="applyTheme('retro')">
+                            <div style="font-size:1.8rem; margin-bottom:6px;">👾</div>
+                            <h4 style="font-size:0.9rem;">Retro</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lesson-content-box">
+                    <h3 style="font-size:1.12rem; font-weight:700; margin-bottom:14px;"><i class="fas fa-volume-up"></i> Sonido y Audio</h3>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <h4>Efectos de Sonido Sintetizados</h4>
+                            <p style="font-size:0.85rem; color:var(--text-muted);">Reproduce sonidos en aciertos, errores y medallas</p>
+                        </div>
+                        <button class="back-btn" onclick="toggleAudio()"><span id="settingsAudioStatus">Activado</span></button>
+                    </div>
+                </div>
+
+                <div class="lesson-content-box">
+                    <h3 style="font-size:1.12rem; font-weight:700; margin-bottom:14px; color:var(--accent-rose);"><i class="fas fa-exclamation-triangle"></i> Datos Locales</h3>
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">Puedes reiniciar tu progreso de prueba si lo deseas:</p>
+                    <button class="back-btn" style="color:var(--accent-rose); border-color:var(--accent-rose);" onclick="resetUserProgress()"><i class="fas fa-trash-alt"></i> Reiniciar Progreso Local</button>
+                </div>
+            </section>
+
+            <!-- 13. PANTALLA TUTORIALES -->
+            <section id="tutorials-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Volver al Inicio</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Guías y Tutoriales</h2>
+                </div>
+                <div class="cards-grid" id="tutorialsList"></div>
+            </section>
+
+            <!-- 14. FORMULARIOS DE CREACIÓN (CREAR CLASE, TAREA, JUEGO) -->
+            <section id="create-class-step1-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Cancelar</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Crear Clase · Paso 1</h2>
+                </div>
+                <div class="lesson-content-box">
+                    <form id="step1Form" onsubmit="handleStep1Submit(event)">
+                        <div class="form-group">
+                            <label>Título de la Clase:</label>
+                            <input type="text" class="form-input" id="step1Title" placeholder="Ej: Introducción a la Fotosíntesis" required>
+                        </div>
+                        <div class="form-group" id="step1SchoolFields">
+                            <label>Nivel:</label>
+                            <select class="form-select" id="step1Level" onchange="updateStep1Grades()">
+                                <option value="primaria">Primaria</option>
+                                <option value="secundaria" selected>Secundaria</option>
+                                <option value="universitario">Universitario</option>
+                                <option value="particular">Particular</option>
+                            </select>
+                            <label style="margin-top:12px;">Año / Grado:</label>
+                            <select class="form-select" id="step1Grade"></select>
+                            <label style="margin-top:12px;">Materia:</label>
+                            <select class="form-select" id="step1Subject"></select>
+                        </div>
+                        <button type="submit" class="login-option">Continuar al Editor de Contenido →</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="create-class-step2-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('create-class-step1')"><i class="fas fa-arrow-left"></i> Volver al Paso 1</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Crear Clase · Paso 2</h2>
+                </div>
+                <div class="lesson-content-box">
+                    <div class="form-group">
+                        <label>Contenido Teórico de la Lección (HTML o Texto):</label>
+                        <textarea class="form-textarea" id="editorTheory" rows="10" placeholder="Escribe aquí el contenido teórico, explicaciones y conceptos clave..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Ejercicios o Preguntas de Práctica (Opcional):</label>
+                        <textarea class="form-textarea" id="editorExercises" rows="6" placeholder="Pregunta 1: ... | Opción A | Opción B* | Opción C"></textarea>
+                    </div>
+                    <button class="login-option" onclick="saveCreatedClass()"><i class="fas fa-save"></i> Publicar Lección</button>
+                </div>
+            </section>
+
+            <section id="create-task-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('tasks')"><i class="fas fa-arrow-left"></i> Cancelar</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Nueva Tarea o Reto</h2>
+                </div>
+                <div class="lesson-content-box">
+                    <form id="createTaskForm" onsubmit="handleCreateTask(event)">
+                        <div class="form-group">
+                            <label>Título:</label>
+                            <input type="text" class="form-input" id="taskTitle" placeholder="Ej: Trabajo Práctico de Ecuaciones" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción / Consignas:</label>
+                            <textarea class="form-textarea" id="taskDescription" rows="6" placeholder="Detalla los puntos a resolver..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha Límite:</label>
+                            <input type="date" class="form-input" id="taskDueDate">
+                        </div>
+                        <button type="submit" class="login-option">Crear Tarea</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="create-wordwall-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('games')"><i class="fas fa-arrow-left"></i> Cancelar</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Embeber Recurso Wordwall</h2>
+                </div>
+                <div class="lesson-content-box">
+                    <form id="createWordwallForm" onsubmit="handleCreateWordwall(event)">
+                        <div class="form-group">
+                            <label>Título del Juego:</label>
+                            <input type="text" class="form-input" id="wordwallTitle" placeholder="Ej: Trivia de Ciencias" required>
+                        </div>
+                        <div class="form-group">
+                            <label>URL o Enlace de Wordwall:</label>
+                            <input type="url" class="form-input" id="wordwallUrl" placeholder="https://wordwall.net/es/resource/..." required>
+                        </div>
+                        <button type="submit" class="login-option">Añadir Juego</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="create-game-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('games')"><i class="fas fa-arrow-left"></i> Cancelar</button>
+                    <h2 style="font-size:1.35rem; font-weight:800;">Crear Minijuego</h2>
+                </div>
+                <div class="lesson-content-box">
+                    <form id="createGameForm" onsubmit="handleCreateGame(event)">
+                        <div class="form-group">
+                            <label>Título del Juego:</label>
+                            <input type="text" class="form-input" id="gameTitle" placeholder="Ej: Desafío de Ortografía" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Instrucciones y Descripción:</label>
+                            <textarea class="form-textarea" id="gameDesc" rows="5" placeholder="¿Cómo se juega y qué se aprende?"></textarea>
+                        </div>
+                        <button type="submit" class="login-option">Publicar Juego</button>
+                    </form>
+                </div>
+            </section>
+        
+            <!-- ============================================================
+                 15. PANTALLA LERNISY CODE (IDE & DESAFÍOS DE PROGRAMACIÓN)
+                 ============================================================ -->
+            
+
+            <!-- ============================================================
+                 16. PANTALLA LERNISY IDIOMAS (ESTILO DUOLINGO)
+                 ============================================================ -->
+            <section id="idiomas-screen" class="screen">
+                <div class="class-reader-header">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Inicio</button>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span style="font-weight:700; font-size:0.95rem;">Idioma:</span>
+                        <select class="form-select" id="idiomasLangSelect" style="width:auto; padding:6px 14px;" onchange="changeLanguageTrack(this.value)">
+                            <option value="en" selected>🇬🇧 Inglés</option>
+                            <option value="fr">🇫🇷 Francés</option>
+                            <option value="pt">🇧🇷 Portugués</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Duolingo HUD -->
+                <div class="duo-hud">
+                    <div class="duo-hearts-wrap" id="duoHeartsContainer">
+                        <i class="fas fa-heart"></i>
+                        <i class="fas fa-heart"></i>
+                        <i class="fas fa-heart"></i>
+                        <i class="fas fa-heart"></i>
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="duo-progress-wrap">
+                        <div class="duo-progress-bar" id="duoProgressBar"></div>
+                    </div>
+                    <div class="stat-chip streak">
+                        <i class="fas fa-fire"></i> <span id="duoStreakCount">3</span> d
+                    </div>
+                </div>
+
+                <!-- Tablero de Ejercicio Activo de Idiomas -->
+                <div class="duo-exercise-card" id="duoExerciseCard" style="display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <span class="challenge-badge"><i class="fas fa-volume-up"></i> Traduce y arma la oración</span>
+                        <button class="back-btn" style="padding:4px 10px; font-size:0.8rem;" onclick="exitLanguageExercise()">Salir</button>
+                    </div>
+
+                    <div class="duo-prompt-row">
+                        <button class="duo-speaker-btn" onclick="speakCurrentTargetSentence()" title="Escuchar pronunciación nativa"><i class="fas fa-volume-up"></i></button>
+                        <div class="duo-sentence-target" id="duoTargetSentence">Good morning, how are you?</div>
+                    </div>
+
+                    <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">Tu traducción:</div>
+                    <div class="duo-assembly-area" id="duoAssemblyArea"></div>
+
+                    <div class="duo-word-bank" id="duoWordBank"></div>
+
+                    <button class="login-option" id="duoCheckBtn" onclick="checkDuoSentence()"><i class="fas fa-check"></i> Comprobar Respuesta</button>
+                    <div id="duoExerciseFeedback" class="quiz-feedback" style="margin-top:16px;"></div>
+                </div>
+
+                <!-- Árbol de Lecciones (Learning Path) -->
+                <div class="duo-path-container" id="duoPathContainer"></div>
+            </section>
+
+            <!-- ============================================================
+                 17. PANTALLA LERNISY CLASSROOM (GOOGLE CLASSROOM STYLE)
+                 ============================================================ -->
+            
+
+            <!-- 17.1 DETALLE DE SALÓN CLASSROOM (4 PESTAÑAS) -->
+            
+
+            <!-- ============================================================
+                 18. PANTALLA LERNISY FLASH / MICRO-LEARNING (MIMO STYLE)
+                 ============================================================ -->
+            
+
+        
+            <!-- ============================================================
+                 NUEVO: PANTALLA AULAS PRIVADAS (SISTEMA DOCENTE & ALUMNOS)
+                 ============================================================ -->
+            <section id="aulas-screen" class="screen">
+                <div style="margin-bottom:12px;"><button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Inicio</button></div>
+                <div class="aulas-header-banner">
+                    <div>
+                        <span style="font-size:0.75rem; background:rgba(99,102,241,0.25); color:#a5b4fc; padding:3px 10px; border-radius:12px; font-weight:700;">ESPACIO PRIVADO DE APRENDIZAJE</span>
+                        <h2 style="font-size:1.6rem; font-weight:800; margin:6px 0 4px 0;">Mis Aulas Privadas</h2>
+                        <p style="color:#94a3b8; font-size:0.9rem; margin:0;">Salones exclusivos con profesor a cargo, alumnos matriculados y evaluaciones asignadas.</p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="back-btn" style="background:#4f46e5; color:white; border:none;" onclick="openCreateAulaModal()">
+                            <i class="fas fa-plus"></i> Crear Nueva Aula
+                        </button>
+                        <button class="back-btn" onclick="openJoinAulaModal()">
+                            <i class="fas fa-key"></i> Unirse con Código
+                        </button>
+                    </div>
+                </div>
+
+                <div class="cards-grid" id="aulasListGrid"></div>
+            </section>
+
+            <!-- ============================================================
+                 NUEVO: PANTALLA DETALLE DE AULA PRIVADA
+                 ============================================================ -->
+            <section id="aula-detail-screen" class="screen">
+                <div class="class-reader-header" style="margin-bottom:18px;">
+                    <button class="back-btn" onclick="showScreen('aulas')"><i class="fas fa-arrow-left"></i> Volver a Mis Aulas</button>
+                    <div style="display:flex; gap:10px;">
+                        <button class="back-btn" id="btnAulaAsignarExamen" style="background:var(--primary); color:white; border:none;" onclick="showScreen('banco-examenes')">
+                            <i class="fas fa-plus-circle"></i> Asignar Examen desde el Banco
+                        </button>
+                        <button class="back-btn" onclick="postAulaAnnouncement()">
+                            <i class="fas fa-bullhorn"></i> Publicar Aviso
+                        </button>
+                    </div>
+                </div>
+
+                <div class="aula-detail-container">
+                    <div class="aula-top-hero">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+                            <div>
+                                <span style="font-size:0.75rem; background:rgba(255,255,255,0.15); padding:3px 10px; border-radius:10px; font-weight:700;">AULA PRIVADA ACTIVA</span>
+                                <h1 id="aulaHeroTitle" style="font-size:1.8rem; font-weight:800; margin:8px 0 4px 0;">Cargando Aula...</h1>
+                                <p id="aulaHeroTeacher" style="color:#cbd5e1; font-size:0.95rem; margin:0;">Profesor a cargo</p>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.35); padding:10px 18px; border-radius:8px; border:1px solid rgba(255,255,255,0.15); text-align:right;">
+                                <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">CÓDIGO DE INVITACIÓN</div>
+                                <div id="aulaHeroCode" style="font-size:1.4rem; font-weight:900; color:#38bdf8; font-family:var(--font-mono); letter-spacing:1px;">---</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="aula-tabs-nav">
+                        <button class="aula-tab-item active" onclick="switchAulaTab('assignments', this)"><i class="fas fa-tasks"></i> Actividades & Exámenes</button>
+                        <button class="aula-tab-item" onclick="switchAulaTab('students', this)"><i class="fas fa-users"></i> Alumnos Inscritos</button>
+                        <button class="aula-tab-item" onclick="switchAulaTab('stream', this)"><i class="fas fa-comments"></i> Tablón de Avisos</button>
+                    </div>
+
+                    <div style="padding:24px;">
+                        <!-- Tab 1: Asignaciones -->
+                        <div id="aulaTabContent_assignments">
+                            <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:14px;">Evaluaciones Asignadas</h3>
+                            <div id="aulaAssignmentsList"></div>
+                        </div>
+
+                        <!-- Tab 2: Alumnos -->
+                        <div id="aulaTabContent_students" style="display:none;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                                <h3 style="font-size:1.15rem; font-weight:800; margin:0;">Lista de Alumnos Matriculados</h3>
+                            </div>
+                            <div style="overflow-x:auto;">
+                                <table class="alumnos-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Estudiante</th>
+                                            <th>Rol</th>
+                                            <th>Fecha Ingreso</th>
+                                            <th>Promedio</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="aulaStudentsTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Avisos -->
+                        <div id="aulaTabContent_stream" style="display:none;">
+                            <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:14px;">Comunicados del Aula</h3>
+                            <div id="aulaAnnouncementsFeed"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 NUEVO: PANTALLA BANCO DE EXÁMENES & ACTIVIDADES
+                 ============================================================ -->
+            <section id="banco-examenes-screen" class="screen">
+                <div class="class-reader-header" style="margin-bottom:18px;">
+                    <button class="back-btn" onclick="showScreen('main')"><i class="fas fa-arrow-left"></i> Inicio</button>
+                    <div>
+                        <button class="back-btn" style="background:var(--primary); color:white; border:none;" onclick="showScreen('aulas')">
+                            <i class="fas fa-chalkboard"></i> Mis Aulas Privadas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="aulas-header-banner" style="background:linear-gradient(135deg, #1e1b4b 0%, #172554 100%);">
+                    <div>
+                        <span style="font-size:0.75rem; background:rgba(59,130,246,0.25); color:#93c5fd; padding:3px 10px; border-radius:12px; font-weight:700;">REPOSITORIO ACADÉMICO</span>
+                        <h2 style="font-size:1.6rem; font-weight:800; margin:6px 0 4px 0;">Banco de Exámenes & Actividades</h2>
+                        <p style="color:#94a3b8; font-size:0.9rem; margin:0;">Explora evaluaciones estandarizadas oficiales o aportes de la comunidad. Los profesores pueden asignarlas directamente a sus aulas.</p>
+                    </div>
+                </div>
+
+                <!-- Barra de Filtros -->
+                <div class="banco-filter-bar">
+                    <div class="banco-tabs-group">
+                        <button class="banco-tab-btn banco-type-btn active" onclick="filterBancoType('todos', this)">Todas</button>
+                        <button class="banco-tab-btn banco-type-btn" onclick="filterBancoType('oficial', this)"><i class="fas fa-shield-alt"></i> Exámenes Oficiales</button>
+                        <button class="banco-tab-btn banco-type-btn" onclick="filterBancoType('comunidad', this)"><i class="fas fa-users"></i> Comunidad</button>
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="back-btn banco-subj-btn active" onclick="filterBancoSubject('Todas', this)">Todas las Materias</button>
+                        <button class="back-btn banco-subj-btn" onclick="filterBancoSubject('Matemática', this)">Matemática</button>
+                        <button class="back-btn banco-subj-btn" onclick="filterBancoSubject('Física', this)">Física</button>
+                        <button class="back-btn banco-subj-btn" onclick="filterBancoSubject('Programación', this)">Programación</button>
+                        <button class="back-btn banco-subj-btn" onclick="filterBancoSubject('Lengua', this)">Lengua</button>
+                    </div>
+                </div>
+
+                <!-- Grid de Exámenes -->
+                <div class="exam-grid-cards" id="bancoExamenesGrid"></div>
+            </section>
+
+            <!-- ============================================================
+                 NUEVO: PANTALLA RENDIR EXAMEN (ENTORNO CRONOMETRADO)
+                 ============================================================ -->
+            <section id="rendir-examen-screen" class="screen">
+                <div class="exam-runner-modal">
+                    <!-- Cabecera del Examen -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:16px; margin-bottom:18px;">
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;" id="examRunnerSubject">Matemática</span>
+                            <h2 style="font-size:1.35rem; font-weight:800; margin:2px 0 0 0;" id="examRunnerTitle">Título del Examen</h2>
+                        </div>
+                        <div class="exam-timer-badge" id="examRunnerTimer">
+                            <i class="fas fa-hourglass-half"></i> 20:00
+                        </div>
+                    </div>
+
+                    <!-- Panel de Preguntas -->
+                    <div id="examQuestionsPanel">
+                        <!-- Navegador de Preguntas -->
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <span style="font-weight:700; font-size:0.85rem; color:var(--primary);" id="examQuestionCounter">Pregunta 1 de 5</span>
+                            <div style="display:flex; gap:6px;" id="examQuestionsNavigator"></div>
+                        </div>
+
+                        <div class="exam-question-box">
+                            <h3 id="examQuestionText" style="font-size:1.15rem; font-weight:700; line-height:1.4; color:var(--text-primary);">Texto de la pregunta...</h3>
+                        </div>
+
+                        <!-- Opciones de Respuesta -->
+                        <div id="examQuestionOptions"></div>
+
+                        <!-- Botones de Navegación -->
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px; padding-top:16px; border-top:1px solid var(--border-color);">
+                            <button class="back-btn" id="btnExamPrev" onclick="examPrevQuestion()"><i class="fas fa-arrow-left"></i> Anterior</button>
+                            <button class="back-btn" id="btnExamNext" style="background:var(--primary); color:white; border:none; margin-left:auto;" onclick="examNextQuestion()">Siguiente <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Panel de Resultados Finales -->
+                    <div id="examResultsPanel" style="display:none; text-align:center; padding:20px 0;">
+                        <div style="width:70px; height:70px; border-radius:50%; background:rgba(16,185,129,0.15); color:var(--accent-emerald); display:inline-flex; align-items:center; justify-content:center; font-size:2rem; margin-bottom:12px;">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:6px;">Evaluación Finalizada</h2>
+                        <div style="font-size:2.4rem; font-weight:900; color:var(--primary); font-family:var(--font-mono); margin-bottom:4px;" id="examFinalScore">100 / 100</div>
+                        <div style="font-size:0.9rem; font-weight:700; color:var(--accent-amber); margin-bottom:10px;" id="examFinalXp">+50 XP</div>
+                        <p style="color:var(--text-secondary); max-width:500px; margin:0 auto 24px auto;" id="examScoreFeedback">Resultado de la evaluación.</p>
+
+                        <div style="text-align:left; margin-top:24px;">
+                            <h4 style="font-size:1rem; font-weight:800; margin-bottom:14px;"><i class="fas fa-clipboard-check"></i> Corrección Detallada Pregunta por Pregunta:</h4>
+                            <div id="examDetailedReview"></div>
+                        </div>
+
+                        <div style="margin-top:24px; display:flex; gap:10px; justify-content:center;">
+                            <button class="back-btn" onclick="showScreen('banco-examenes')"><i class="fas fa-arrow-left"></i> Volver al Banco</button>
+                            <button class="back-btn" style="background:var(--primary); color:white; border:none;" onclick="showScreen('aulas')"><i class="fas fa-chalkboard"></i> Ir a Mis Aulas</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- NAVEGACIÓN INFERIOR (BOTTOM NAV) -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" id="navMain" onclick="showScreen('main')">
+                <i class="fas fa-home"></i>
+                <span>Inicio</span>
+            </div>
+            <div class="nav-item" id="navEscolar" onclick="showScreen('school-levels')">
+                <i class="fas fa-book"></i>
+                <span>Escolar</span>
+            </div>
+            <div class="nav-fab-wrap">
+                <div class="plus-circle" onclick="toggleCreateMenu()" title="Crear">
+                    <i class="fas fa-plus"></i>
+                </div>
+            </div>
+            <div class="nav-item" id="navGames" onclick="showScreen('games')">
+                <i class="fas fa-gamepad"></i>
+                <span>Juegos</span>
+            </div>
+            <div class="nav-item" id="navRanking" onclick="showScreen('ranking')">
+                <i class="fas fa-trophy"></i>
+                <span>Ranking</span>
+            </div>
+        </nav>
+
+        <!-- MODAL PARA CREAR AULA -->
+        <div class="login-overlay" id="createAulaModal" style="display:none;">
+            <div class="login-card">
+                <h3 style="margin-bottom:12px;"><i class="fas fa-chalkboard"></i> Crear Nueva Aula</h3>
+                <div class="form-group">
+                    <label>Nombre del Aula:</label>
+                    <input type="text" class="form-input" id="aulaName" placeholder="Ej: Club de Ciencias 1° Año">
+                </div>
+                <div class="form-group">
+                    <label>Descripción:</label>
+                    <textarea class="form-textarea" id="aulaDesc" rows="3" placeholder="Propósito del aula..."></textarea>
+                </div>
+                <button class="login-option" onclick="confirmCreateAula()">Crear Aula</button>
+                <p style="text-align:center; margin-top:12px;"><a href="#" onclick="closeCreateAulaModal()" style="color:var(--text-muted); text-decoration:none;">Cancelar</a></p>
+            </div>
+        </div>
+
+        <!-- MODAL DE ASIGNAR A AULA -->
+        <div class="login-overlay" id="assignAulaModal" style="display:none;">
+            <div class="login-card">
+                <h3>Asignar a aula</h3>
+                <p id="assignItemName" style="color:var(--text-muted); margin-bottom:12px;"></p>
+                <select id="assignAulaSelect" class="form-select" style="width:100%; margin-bottom:14px;"></select>
+                <button class="login-option" onclick="assignItemToAula()">Asignar</button>
+                <p style="text-align:center; margin-top:12px;"><a href="#" onclick="hideAssignModal()" style="color:var(--text-muted); text-decoration:none;">Cancelar</a></p>
+            </div>
+        </div>
+
+        <!-- MODAL DE HILO DE FORO -->
+        <div class="login-overlay" id="createThreadModal" style="display:none;">
+            <div class="login-card">
+                <h3 style="margin-bottom:12px;"><i class="fas fa-edit"></i> Nuevo Hilo en el Foro</h3>
+                <div class="form-group">
+                    <label>Título de la Consulta / Tema:</label>
+                    <input type="text" class="form-input" id="threadTitle" placeholder="Ej: Duda con el ejercicio 3">
+                </div>
+                <div class="form-group">
+                    <label>Mensaje:</label>
+                    <textarea class="form-textarea" id="threadMessage" rows="4" placeholder="Explica tu duda o comentario..."></textarea>
+                </div>
+                <button class="login-option" onclick="confirmCreateThread()">Publicar Tema</button>
+                <p style="text-align:center; margin-top:12px;"><a href="#" onclick="closeCreateThreadModal()" style="color:var(--text-muted); text-decoration:none;">Cancelar</a></p>
+            </div>
+        </div>
+
+        <!-- MODAL DE RESPUESTA EN EL FORO -->
+        <div class="login-overlay" id="replyThreadModal" style="display:none;">
+            <div class="login-card">
+                <h3 id="replyThreadTitle" style="margin-bottom:12px;">Responder al Hilo</h3>
+                <div class="form-group">
+                    <label>Tu Respuesta:</label>
+                    <textarea class="form-textarea" id="replyMessage" rows="4" placeholder="Escribe tu aporte o solución..."></textarea>
+                </div>
+                <button class="login-option" onclick="confirmReplyThread()">Enviar Respuesta</button>
+                <p style="text-align:center; margin-top:12px;"><a href="#" onclick="closeReplyModal()" style="color:var(--text-muted); text-decoration:none;">Cancelar</a></p>
+            </div>
+        </div>
+
+        <!-- MODAL LOGIN PROMPT -->
+        <div class="login-overlay" id="loginModal" style="display:none;">
+            <div class="login-card" style="text-align:center;">
+                <i class="fas fa-lock" style="font-size:3rem; color:var(--primary); margin-bottom:12px;"></i>
+                <h3 style="margin-bottom:6px;">Inicia sesión para continuar</h3>
+                <p style="color:var(--text-muted); margin-bottom:20px;">Guarda tus medallas, tu racha y tus aulas sincronizadas en la nube.</p>
+                <button class="login-option" onclick="redirectToLogin()"><i class="fas fa-sign-in-alt"></i> Ir a Iniciar Sesión</button>
+                <p style="margin-top:14px;"><a href="#" onclick="hideLoginModal()" style="color:var(--primary); text-decoration:none;">Continuar como Invitado</a></p>
+            </div>
+        </div>
+
+        <!-- MODAL FULLSCREEN PARA WORDWALL / JUEGOS EXTERNOS -->
+        <div class="fullscreen-overlay" id="fullscreenOverlay" style="display:none;">
+            <div style="width:95%; max-width:960px; height:85vh; background:var(--bg-card); border-radius:var(--radius-xl); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px rgba(0,0,0,0.5);">
+                <div style="padding:16px 20px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color);">
+                    <h3 id="fullscreenTitle" style="font-size:1.1rem; font-weight:700;">Juego Interactivo</h3>
+                    <button class="back-btn" onclick="closeFullscreen()"><i class="fas fa-times"></i> Cerrar</button>
+                </div>
+                <iframe id="fullscreenIframe" style="flex:1; width:100%; border:none;" src="about:blank"></iframe>
+            </div>
+        </div>
+
+        <!-- NOTIFICACIÓN TOAST GLOBAL -->
+        <div class="notification" id="notification">
+            <i class="fas fa-check-circle" id="notifIcon" style="color:#4ade80;"></i>
+            <span id="notifMessage">Mensaje de notificación</span>
+        </div>
+    </div>
+
+    
+        <!-- MODAL DE EDICIÓN DE PERFIL & NICKNAME (FIRESTORE) -->
+        <div class="login-overlay" id="profileEditModal" style="display:none;">
+            <div class="login-card profile-edit-modal-wrap">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <h3 style="margin:0; display:flex; align-items:center; gap:8px;">
+                        <i class="fas fa-id-card" style="color:var(--primary);"></i> Mi Perfil en Lernisy
+                    </h3>
+                    <button class="back-btn" style="padding:2px 8px; font-size:0.8rem;" onclick="closeProfileEditModal()"><i class="fas fa-times"></i></button>
+                </div>
+
+                <form onsubmit="handleSaveProfileFirestore(event)">
+                    <div class="form-group">
+                        <label><i class="fas fa-at"></i> Tu Nickname único:</label>
+                        <input type="text" class="form-input" id="editNicknameInput" placeholder="ej: alan_dev" required pattern="^[a-zA-Z0-9_]{3,20}$" title="De 3 a 20 letras, números o guion bajo">
+                        <span style="font-size:0.75rem; color:var(--text-muted);">Sin espacios. Se guardará en la nube en Firestore.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Nombre para mostrar:</label>
+                        <input type="text" class="form-input" id="editNameInput" placeholder="ej: Alan Turing" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tag"></i> Tu Rol en la plataforma:</label>
+                        <select class="form-select" id="editRoleSelect" onchange="handleRoleSelectChange()">
+                            <option value="Estudiante">🎒 Estudiante (Escolar / Secundario / Universitario)</option>
+                            <option value="Particular">🚀 Particular (Autodidacta / Entusiasta)</option>
+                            <option value="Profesor">👨‍🏫 Profesor (Docente / Instructor)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-smile"></i> Elige tu Avatar:</label>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;" id="modalAvatarOptions"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-check-circle" style="color:#0ea5e9;"></i> Estado de Verificación:</label>
+                        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-subtle); padding:10px 14px; border-radius:var(--radius-md);">
+                            <div>
+                                <strong style="font-size:0.9rem;">Usuario Verificado Oficial</strong>
+                                <p style="font-size:0.76rem; color:var(--text-muted); margin:0;">Insignia de confianza para miembros activos</p>
+                            </div>
+                            <label style="cursor:pointer; display:flex; align-items:center; gap:6px;">
+                                <input type="checkbox" id="editVerifiedCheckbox" style="width:18px; height:18px; cursor:pointer;">
+                                <span style="font-size:0.85rem; font-weight:700;">Activar</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-pen"></i> Biografía o qué estás aprendiendo:</label>
+                        <textarea class="form-textarea" id="editBioInput" rows="2" placeholder="ej: Apasionado de la física y la programación..."></textarea>
+                    </div>
+
+                    <button type="submit" class="login-option" style="margin-top:10px;"><i class="fas fa-cloud-upload-alt"></i> Guardar y Sincronizar en la Nube</button>
+                    
+                    <div style="text-align:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-color);">
+                        <button type="button" class="back-btn" style="width:100%; justify-content:center;" onclick="redirectToLogin()"><i class="fab fa-google"></i> Vincular con Google / Cuenta Firebase</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    <!-- Script de Lógica Gamificada y Contenidos -->
+    <script src="script.js?v=vB1.01"></script>
+
+    <!-- MODAL CREAR AULA PRIVADA -->
+    <div class="profile-modal-overlay" id="modalCreateAula" style="display:none;">
+        <div class="profile-modal-card" style="max-width:500px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="font-size:1.25rem; font-weight:800;"><i class="fas fa-chalkboard-teacher" style="color:var(--primary);"></i> Crear Nueva Aula Privada</h3>
+                <button class="btn-icon-square" onclick="closeCreateAulaModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="handleCreateAulaSubmit(event)">
+                <div class="form-group">
+                    <label>Nombre del Aula / Curso:</label>
+                    <input type="text" id="inputAulaName" class="form-input" placeholder="ej: 4° Año B - Física Mecánica" required>
+                </div>
+                <div class="form-group">
+                    <label>Materia:</label>
+                    <select id="inputAulaSubject" class="form-input">
+                        <option value="Matemática">Matemática</option>
+                        <option value="Física">Física</option>
+                        <option value="Programación">Programación</option>
+                        <option value="Lengua">Lengua y Literatura</option>
+                        <option value="Ciencias">Ciencias Naturales</option>
+                        <option value="Historia">Historia</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nivel / Grado:</label>
+                    <select id="inputAulaGrade" class="form-input">
+                        <option value="Secundaria 1°">Secundaria 1°</option>
+                        <option value="Secundaria 2°">Secundaria 2°</option>
+                        <option value="Secundaria 3°">Secundaria 3°</option>
+                        <option value="Secundaria 4°">Secundaria 4°</option>
+                        <option value="Secundaria 5°">Secundaria 5°</option>
+                        <option value="Universidad">Universidad</option>
+                    </select>
+                </div>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px;">
+                    <i class="fas fa-info-circle"></i> Se generará automáticamente un <strong>Código de Acceso</strong> único para que puedas compartirlo con tus alumnos.
+                </p>
+                <button type="submit" class="login-option" style="width:100%;">
+                    <i class="fas fa-check"></i> Crear Aula y Generar Código
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ASIGNAR EXAMEN A AULA -->
+    <div class="profile-modal-overlay" id="modalAsignarExamen" style="display:none;">
+        <div class="profile-modal-card" style="max-width:480px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="font-size:1.2rem; font-weight:800;"><i class="fas fa-share-square" style="color:var(--primary);"></i> Asignar Examen a un Aula</h3>
+                <button class="btn-icon-square" onclick="closeModalAsignarExamen()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="form-group">
+                <label>Selecciona el Aula de Destino:</label>
+                <select id="selectAulaParaAsignar" class="form-input"></select>
+            </div>
+            <div class="form-group">
+                <label>Fecha Límite de Entrega:</label>
+                <input type="text" id="inputFechaEntrega" class="form-input" placeholder="ej: 25 Sep 2026 o 'En 7 días'" value="En 7 días">
+            </div>
+            <button class="login-option" style="width:100%; margin-top:10px;" onclick="confirmAsignarExamenSubmit()">
+                <i class="fas fa-check-circle"></i> Confirmar Asignación
+            </button>
+        </div>
+    </div>
+
+    </div> <!-- /app-main & app -->
+
+</body>
+</html>

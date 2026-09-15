@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lernisy · Lógica proposicional</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 100%;
+            height: 100vh;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        /* Header con animación en el logo */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            background: white;
+            border-bottom: 1px solid #eaeef2;
+        }
+        .logo a {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #2b4cff, #5a4cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            display: inline-block;
+        }
+        .logo a:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #2b4cff, #5a4cff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: default;
+        }
+        .avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(43,76,255,0.3);
+        }
+
+        /* Contenedor de pantallas */
+        .screens {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 24px 24px;
+            overflow: hidden;
+        }
+
+        /* Secciones con transiciones mejoradas */
+        .section {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .section.hidden {
+            display: none;
+        }
+        /* Animación de entrada suave */
+        .section:not(.hidden) {
+            animation: fadeSlideIn 0.4s ease-out;
+        }
+        @keyframes fadeSlideIn {
+            0% { opacity: 0; transform: translateY(8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- TEORÍA ---------- */
+        .theory-box {
+            background: #f9fafc;
+            border-radius: 32px;
+            padding: 2rem 2rem;
+            border: 1px solid #dde3e9;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .theory-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .back-home-btn {
+            background: #eef2f7;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            font-size: 1rem;
+            padding: 8px 18px 8px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 500;
+        }
+        .back-home-btn:hover {
+            background: #e2e8f0;
+            transform: translateX(-4px);
+            border-color: #94a3b8;
+        }
+        .back-home-btn i {
+            font-size: 1rem;
+        }
+        .theory-box h1 {
+            font-size: 2.4rem;
+            font-weight: 500;
+            color: #111;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #cbd2da;
+            padding-bottom: 0.5rem;
+        }
+        .theory-box p {
+            font-size: 1.15rem;
+            line-height: 1.5;
+            color: #222;
+            margin: 1rem 0;
+        }
+        .highlight {
+            background: #eef2f7;
+            padding: 1.2rem;
+            border-radius: 24px;
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+            border-left: 6px solid #2b4cff;
+        }
+        .btn-primary {
+            background: #2b4cff;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            padding: 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-primary:hover {
+            background: #1a3ad0;
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px rgba(43,76,255,0.3);
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* ---------- PROMPT ---------- */
+        .prompt-area {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #f5f7fa;
+            border-radius: 40px;
+            border: 1px solid #c9cfd6;
+            transition: all 0.3s ease;
+        }
+        .prompt-area:hover {
+            background: #e9edf2;
+            transform: scale(1.01);
+            border-color: #2b4cff;
+        }
+        .prompt-area:active {
+            transform: scale(0.99);
+        }
+        .prompt-text {
+            font-size: 2.5rem;
+            font-weight: 330;
+            color: #1e293b;
+            text-align: center;
+            letter-spacing: -0.01em;
+            transition: color 0.2s ease;
+        }
+        .prompt-area:hover .prompt-text {
+            color: #0f172a;
+        }
+
+        /* ---------- ÁRBOL DE CONECTORES ---------- */
+        .tree-wrapper {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .fixed-arrow {
+            background: #1e293b;
+            color: white;
+            font-size: 1.3rem;
+            padding: 10px 25px 10px 20px;
+            border-radius: 40px;
+            clip-path: polygon(0 0, 85% 0, 100% 35%, 100% 100%, 0 100%);
+            cursor: pointer;
+            width: fit-content;
+            margin-bottom: 16px;
+            border: none;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .fixed-arrow:hover {
+            background: #0f172a;
+            transform: translateX(-4px);
+            box-shadow: 2px 4px 12px rgba(0,0,0,0.1);
+        }
+        .fixed-arrow:active {
+            transform: translateX(-2px) scale(0.98);
+        }
+        .fixed-arrow::before {
+            content: "← ";
+            font-size: 1.8rem;
+            margin-right: 6px;
+        }
+
+        #connectorDisplay {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 12px;
+        }
+        .connector-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 1.5rem 1.8rem;
+            border: 1px solid #cdd5de;
+            transition: box-shadow 0.3s ease, transform 0.2s ease;
+        }
+        .connector-card:hover {
+            box-shadow: 0 12px 24px -8px rgba(0,0,0,0.1);
+        }
+        .connector-header {
+            display: flex;
+            align-items: baseline;
+            gap: 20px;
+            border-bottom: 1px solid #b4bfcc;
+            padding-bottom: 0.7rem;
+            margin-bottom: 1.8rem;
+        }
+        .symbol {
+            font-size: 3rem;
+            font-weight: 500;
+            background: #edf2f7;
+            padding: 0.2rem 1.5rem;
+            border-radius: 70px;
+            color: #111;
+            font-family: 'Courier New', monospace;
+            transition: background 0.2s ease;
+        }
+        .connector-card:hover .symbol {
+            background: #e2e8f0;
+        }
+        .colloquial {
+            font-size: 1.8rem;
+            color: #334155;
+        }
+        .explanation {
+            font-size: 1.1rem;
+            background: #f1f5f9;
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            margin: 1.2rem 0;
+            color: #1e293b;
+        }
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 1.5rem 0;
+        }
+        .example-item {
+            flex: 1 1 180px;
+            padding: 1rem 1.2rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            background: #f1f5f9;
+            border-left: 8px solid;
+            transition: transform 0.2s ease;
+        }
+        .example-item:hover {
+            transform: scale(1.02);
+        }
+        .true-ex { border-left-color: #1e7e34; }
+        .false-ex { border-left-color: #b13e3e; }
+
+        .truth-table {
+            background: #1e1e2f;
+            color: #f0f4fa;
+            padding: 1.2rem;
+            border-radius: 22px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            margin-top: 1.2rem;
+            transition: background 0.2s ease;
+        }
+        .truth-table table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        .truth-table th {
+            color: #b7c9e2;
+            font-weight: 500;
+            padding: 0.4rem;
+            border-bottom: 1px solid #5b6f8c;
+        }
+        .truth-table td {
+            padding: 0.3rem;
+        }
+
+        /* Navegación entre conectores */
+        .nav-row {
+            display: flex;
+            gap: 20px;
+            margin: 8px 0;
+        }
+        .nav-arrow {
+            background: #1e293b;
+            color: white;
+            font-size: 1.3rem;
+            padding: 0.7rem 2rem 0.7rem 1.8rem;
+            border-radius: 40px;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .nav-arrow.back {
+            clip-path: polygon(15% 0, 100% 0, 100% 100%, 15% 100%, 0 50%);
+            padding-left: 2.5rem;
+        }
+        .nav-arrow.forward {
+            clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%);
+            padding-right: 2.5rem;
+        }
+        .nav-arrow:hover {
+            background: #0f172a;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .nav-arrow:active {
+            transform: scale(0.98);
+        }
+        .nav-arrow.back:hover {
+            transform: translateX(-4px) scale(1.02);
+        }
+        .nav-arrow.forward:hover {
+            transform: translateX(4px) scale(1.02);
+        }
+
+        .exercise-arrow {
+            background: #1e293b;
+            color: white;
+            font-size: 1.6rem;
+            padding: 0.9rem 3.2rem 0.9rem 2rem;
+            clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+            border-radius: 50px;
+            cursor: pointer;
+            width: fit-content;
+            margin: 12px 0;
+            border: none;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .exercise-arrow:hover {
+            background: #0f172a;
+            transform: translateX(6px);
+            box-shadow: -4px 6px 12px rgba(0,0,0,0.1);
+        }
+        .exercise-arrow:active {
+            transform: translateX(3px) scale(0.98);
+        }
+
+        /* ---------- EJERCICIOS ---------- */
+        #exercisesSection {
+            overflow-y: auto;
+        }
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            color: #7c8ba0;
+        }
+        .back-link {
+            color: #2b4cff;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+        .back-link:hover {
+            color: #1a3ad0;
+            transform: translateX(-4px);
+        }
+        .class-section {
+            background: #f5f8fc;
+            border-radius: 28px;
+            padding: 20px;
+            animation: fadeSlideIn 0.4s ease-out;
+        }
+        .exercise-item {
+            background: white;
+            border-radius: 24px;
+            padding: 16px;
+            margin-bottom: 18px;
+            border: 1px solid #dde3e9;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .exercise-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px rgba(0,0,0,0.1);
+            border-color: #2b4cff40;
+        }
+        .exercise-item p {
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #0b1e33;
+        }
+        .option {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1rem;
+            transition: color 0.2s ease;
+        }
+        .option:hover {
+            color: #2b4cff;
+        }
+        .option input {
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        .btn-corregir {
+            background: #2b4cff;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            padding: 14px;
+            border-radius: 40px;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-corregir:hover {
+            background: #1a3ad0;
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px rgba(43,76,255,0.3);
+        }
+        .btn-corregir:active {
+            transform: scale(0.98);
+        }
+        #resultado {
+            background: #e2e8f0;
+            border-radius: 24px;
+            padding: 16px;
+            font-size: 1rem;
+            animation: fadeSlideIn 0.3s ease-out;
+        }
+        .correcto { color: #1e7e34; font-weight: bold; }
+        .incorrecto { color: #b13e3e; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header con logo enlazado -->
+        <div class="header">
+            <div class="logo">
+                <a href="https://nibecarcofeben.com/lernisy/" target="_blank" rel="noopener noreferrer">Lernisy</a>
+            </div>
+            <div class="avatar">
+                <i class="fas fa-user"></i>
+            </div>
+        </div>
+
+        <!-- Contenedor de pantallas -->
+        <div class="screens" id="screensContainer">
+            <!-- SECCIÓN 1: TEORÍA (con botón de volver) -->
+            <div id="theorySection" class="section">
+                <div class="theory-box">
+                    <div>
+                        <div class="theory-header">
+                            <a href="https://nibecarcofeben.com/lernisy/" target="_blank" rel="noopener noreferrer" class="back-home-btn">
+                                <i class="fas fa-arrow-left"></i> Volver a Lernisy
+                            </a>
+                        </div>
+                        <h1>Lógica proposicional</h1>
+                        <p>Rama de la lógica que estudia proposiciones (enunciados que pueden ser verdaderos o falsos) y cómo se combinan mediante conectores. El valor de verdad es lo único relevante.</p>
+                        <p>Una proposición simple: "hoy es lunes" (V o F). Al unirlas obtenemos proposiciones compuestas, como "Está lloviendo y hace frío" (conjunción).</p>
+                        <div class="highlight">
+                            <strong>Tablas de verdad:</strong> Son herramientas que muestran todos los posibles valores de verdad de una proposición compuesta, a partir de las proposiciones simples que la forman. Cada fila representa una combinación de valores (Verdadero o Falso) y el resultado final. Para n variables, la tabla tiene 2ⁿ filas.
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="continuarBtn">Continuar</button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: PROMPT "conectores · toca para continuar" -->
+            <div id="promptSection" class="section hidden">
+                <div class="prompt-area" id="promptClick">
+                    <div class="prompt-text">conectores · toca para continuar</div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: ÁRBOL DE CONECTORES -->
+            <div id="treeSection" class="section hidden tree-wrapper">
+                <div class="fixed-arrow" id="backToTheory">teoría</div>
+                <div id="connectorDisplay"></div>
+                <div id="navigation"></div>
+            </div>
+
+            <!-- SECCIÓN 4: EJERCICIOS -->
+            <div id="exercisesSection" class="section hidden">
+                <div class="breadcrumb">
+                    <span class="back-link" id="backToConnectors">
+                        <i class="fas fa-arrow-left"></i> Atrás
+                    </span> > <span>Lógica proposicional</span>
+                </div>
+                <h2 style="margin-bottom: 16px;">Ejercicios</h2>
+                <div class="class-section">
+                    <!-- 6 ejercicios -->
+                    <div class="exercise-item">
+                        <p>1. (V ∧ F) ⇒ F es:</p>
+                        <label class="option"><input type="radio" name="q1" value="V"> Verdadero</label>
+                        <label class="option"><input type="radio" name="q1" value="F"> Falso</label>
+                    </div>
+                    <div class="exercise-item">
+                        <p>2. (V ∨ F) ∧ (F ∨ V) da como resultado:</p>
+                        <label class="option"><input type="radio" name="q2" value="V"> Verdadero</label>
+                        <label class="option"><input type="radio" name="q2" value="F"> Falso</label>
+                    </div>
+                    <div class="exercise-item">
+                        <p>3. (F ⊻ V) ⇔ V es:</p>
+                        <label class="option"><input type="radio" name="q3" value="V"> Verdadero</label>
+                        <label class="option"><input type="radio" name="q3" value="F"> Falso</label>
+                    </div>
+                    <div class="exercise-item">
+                        <p>4. Si p = V, q = F, entonces (p ⇒ q) ∧ (q ⇒ p) es:</p>
+                        <label class="option"><input type="radio" name="q4" value="V"> Verdadero</label>
+                        <label class="option"><input type="radio" name="q4" value="F"> Falso</label>
+                    </div>
+                    <div class="exercise-item">
+                        <p>5. ¿Cuántas filas tiene la tabla de verdad de 3 variables?</p>
+                        <label class="option"><input type="radio" name="q5" value="4"> 4</label>
+                        <label class="option"><input type="radio" name="q5" value="6"> 6</label>
+                        <label class="option"><input type="radio" name="q5" value="8"> 8</label>
+                    </div>
+                    <div class="exercise-item">
+                        <p>6. La proposición (p ∧ ¬p) es:</p>
+                        <label class="option"><input type="radio" name="q6" value="V"> Verdadero siempre</label>
+                        <label class="option"><input type="radio" name="q6" value="F"> Falso siempre</label>
+                        <label class="option"><input type="radio" name="q6" value="D"> Depende de p</label>
+                    </div>
+
+                    <button class="btn-corregir" id="corregirBtn">Corregir respuestas</button>
+                    <div id="resultado"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Elementos
+            const theorySec = document.getElementById('theorySection');
+            const promptSec = document.getElementById('promptSection');
+            const treeSec = document.getElementById('treeSection');
+            const exercisesSec = document.getElementById('exercisesSection');
+            const continuarBtn = document.getElementById('continuarBtn');
+            const promptClick = document.getElementById('promptClick');
+            const connectorDisplay = document.getElementById('connectorDisplay');
+            const navigation = document.getElementById('navigation');
+            const backToTheory = document.getElementById('backToTheory');
+            const backToConnectors = document.getElementById('backToConnectors');
+
+            // Base de conectores
+            const conectores = [
+                {
+                    nombre: 'Conjunción',
+                    simbolo: '∧',
+                    coloquial: 'y',
+                    explicacion: 'La conjunción es verdadera solo cuando ambas proposiciones son verdaderas.',
+                    ejemplos: [
+                        { texto: '“hoy es lunes (V) y hace sol (V)” → verdadero', valor: true },
+                        { texto: '“hoy es lunes (V) y hace sol (F)” → falso', valor: false }
+                    ],
+                    tabla: { heads: ['p','q','p∧q'], filas: [['V','V','V'],['V','F','F'],['F','V','F'],['F','F','F']] }
+                },
+                {
+                    nombre: 'Disyunción (inclusiva)',
+                    simbolo: '∨',
+                    coloquial: 'o (o ambos)',
+                    explicacion: 'Verdadera si al menos una de las proposiciones es verdadera.',
+                    ejemplos: [
+                        { texto: '“hoy llueve (V) o es domingo (F)” → verdadero', valor: true },
+                        { texto: '“hoy llueve (F) o es domingo (F)” → falso', valor: false }
+                    ],
+                    tabla: { heads: ['p','q','p∨q'], filas: [['V','V','V'],['V','F','V'],['F','V','V'],['F','F','F']] }
+                },
+                {
+                    nombre: 'Disyunción excluyente',
+                    simbolo: '⊻',
+                    coloquial: 'o (primera) o (segunda) [una u otra, no ambas]',
+                    explicacion: 'Verdadero solo cuando exactamente una de las proposiciones es verdadera.',
+                    ejemplos: [
+                        { texto: '“hoy llueve (V) o es domingo (F)” → verdadero', valor: true },
+                        { texto: '“hoy llueve (V) y es domingo (V)” → falso', valor: false }
+                    ],
+                    tabla: { heads: ['p','q','p⊻q'], filas: [['V','V','F'],['V','F','V'],['F','V','V'],['F','F','F']] }
+                },
+                {
+                    nombre: 'Condicional',
+                    simbolo: '⇒',
+                    coloquial: 'si... entonces',
+                    explicacion: 'Solo es falso cuando la primera proposición (antecedente) es verdadera y la segunda (consecuente) es falsa.',
+                    ejemplos: [
+                        { texto: '“si estudio (V) entonces apruebo (V)” → verdadero', valor: true },
+                        { texto: '“si estudio (V) entonces apruebo (F)” → falso', valor: false }
+                    ],
+                    tabla: { heads: ['p','q','p⇒q'], filas: [['V','V','V'],['V','F','F'],['F','V','V'],['F','F','V']] }
+                },
+                {
+                    nombre: 'Bicondicional',
+                    simbolo: '⇔',
+                    coloquial: 'si y solo si',
+                    explicacion: 'Verdadero cuando ambas proposiciones tienen el mismo valor de verdad.',
+                    ejemplos: [
+                        { texto: '“hace sol (V) si y solo si es de día (V)” → verdadero', valor: true },
+                        { texto: '“hace sol (V) si y solo si es de día (F)” → falso', valor: false }
+                    ],
+                    tabla: { heads: ['p','q','p⇔q'], filas: [['V','V','V'],['V','F','F'],['F','V','F'],['F','F','V']] }
+                }
+            ];
+
+            let currentIndex = 0;
+
+            function showSection(section) {
+                [theorySec, promptSec, treeSec, exercisesSec].forEach(s => s.classList.add('hidden'));
+                section.classList.remove('hidden');
+            }
+
+            continuarBtn.addEventListener('click', () => showSection(promptSec));
+
+            promptClick.addEventListener('click', () => {
+                showSection(treeSec);
+                currentIndex = 0;
+                renderConnector(currentIndex);
+            });
+
+            backToTheory.addEventListener('click', () => showSection(theorySec));
+            backToConnectors.addEventListener('click', () => {
+                showSection(treeSec);
+                currentIndex = 0;
+                renderConnector(currentIndex);
+            });
+
+            function renderConnector(idx) {
+                if (idx >= conectores.length) {
+                    connectorDisplay.innerHTML = '';
+                    navigation.innerHTML = '<div class="exercise-arrow" id="gotoExercises">ir a ejercicios →</div>';
+                    document.getElementById('gotoExercises').addEventListener('click', () => showSection(exercisesSec));
+                    return;
+                }
+
+                const c = conectores[idx];
+                let ejemplosHtml = c.ejemplos.map(ex => 
+                    `<div class="example-item ${ex.valor ? 'true-ex' : 'false-ex'}">${ex.texto}</div>`
+                ).join('');
+
+                let tablaHtml = '<table><tr>' + c.tabla.heads.map(h => `<th>${h}</th>`).join('') + '</tr>';
+                c.tabla.filas.forEach(row => {
+                    tablaHtml += '<tr>' + row.map(cell => `<td>${cell}</td>`).join('') + '</tr>';
+                });
+                tablaHtml += '</table>';
+
+                connectorDisplay.innerHTML = `
+                    <div class="connector-card">
+                        <div class="connector-header">
+                            <span class="symbol">${c.simbolo}</span>
+                            <span class="colloquial">${c.coloquial}</span>
+                        </div>
+                        <div class="explanation">${c.explicacion}</div>
+                        <div class="examples">${ejemplosHtml}</div>
+                        <div class="truth-table">${tablaHtml}</div>
+                    </div>
+                `;
+
+                let navHtml = '<div class="nav-row">';
+                if (idx > 0) navHtml += `<button class="nav-arrow back" id="backBtn">← anterior</button>`;
+                if (idx < conectores.length - 1) navHtml += `<button class="nav-arrow forward" id="forwardBtn">siguiente →</button>`;
+                navHtml += '</div>';
+                navigation.innerHTML = navHtml;
+
+                if (idx > 0) {
+                    document.getElementById('backBtn').addEventListener('click', () => {
+                        currentIndex--;
+                        renderConnector(currentIndex);
+                    });
+                }
+                if (idx < conectores.length - 1) {
+                    document.getElementById('forwardBtn').addEventListener('click', () => {
+                        currentIndex++;
+                        renderConnector(currentIndex);
+                    });
+                }
+
+                if (idx === conectores.length - 1) {
+                    const extra = document.createElement('div');
+                    extra.className = 'exercise-arrow';
+                    extra.id = 'gotoExercises';
+                    extra.innerText = 'ir a ejercicios →';
+                    navigation.appendChild(extra);
+                    document.getElementById('gotoExercises').addEventListener('click', () => showSection(exercisesSec));
+                }
+            }
+
+            // Corrección de ejercicios
+            document.getElementById('corregirBtn').addEventListener('click', function() {
+                const correctas = { q1:'V', q2:'V', q3:'V', q4:'F', q5:'8', q6:'F' };
+                let aciertos = 0;
+                let total = 6;
+                let res = '';
+                for (let i = 1; i <= total; i++) {
+                    const radios = document.getElementsByName(`q${i}`);
+                    let seleccion = null;
+                    for (let r of radios) if (r.checked) { seleccion = r.value; break; }
+                    const ok = (seleccion === correctas[`q${i}`]);
+                    if (ok) aciertos++;
+                    res += `<p><strong>Ejercicio ${i}:</strong> ${seleccion ? (ok ? '✅ Correcto' : '❌ Incorrecto') : '⚠️ No respondido'}</p>`;
+                }
+                res += `<hr><p class="${aciertos === total ? 'correcto' : 'incorrecto'}">Total: ${aciertos}/${total} correctas</p>`;
+                document.getElementById('resultado').innerHTML = res;
+            });
+
+            // Inicio
+            showSection(theorySec);
+        })();
+    </script>
+</body>
+</html>

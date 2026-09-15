@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lógica proposicional · minimal + scroll</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #eaeaea;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 960px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.15);
+            padding: 30px 35px;
+            transition: all 0.2s ease;
+        }
+
+        .section {
+            width: 100%;
+            transition: opacity 0.5s ease;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* tipografía general */
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 450;
+            letter-spacing: -0.02em;
+            color: #1e1e1e;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px solid #bbb;
+            padding-bottom: 0.5rem;
+        }
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #2a2a2a;
+            margin: 1.5rem 0;
+        }
+
+        .theory-box {
+            background: #f9f9f9;
+            border-radius: 20px;
+            padding: 2.5rem 2.8rem;
+            border: 1px solid #d4d4d4;
+        }
+
+        /* zona de prompt (toda clickeable) */
+        .prompt-area {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #fafafa;
+            border-radius: 30px;
+            border: 1px solid #c9c9c9;
+            transition: background 0.15s;
+        }
+        .prompt-area:hover {
+            background: #f0f0f0;
+        }
+        .prompt-text {
+            font-size: 2.2rem;
+            font-weight: 330;
+            color: #2b2b2b;
+            text-align: center;
+            letter-spacing: -0.01em;
+        }
+
+        /* contenedor del árbol con posición relativa para la flecha fija */
+        .tree-wrapper {
+            position: relative;
+            min-height: 500px;
+        }
+
+        /* flecha fija en esquina superior izquierda */
+        .fixed-arrow {
+            position: sticky;
+            top: 20px;
+            left: 0;
+            background: #2b2b2b;
+            color: white;
+            font-size: 1.4rem;
+            padding: 12px 30px 12px 25px;
+            border-radius: 40px;
+            clip-path: polygon(0 0, 85% 0, 100% 35%, 100% 100%, 0 100%);
+            cursor: pointer;
+            width: fit-content;
+            margin-bottom: 20px;
+            z-index: 10;
+            border: none;
+            transition: 0.15s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        .fixed-arrow:hover {
+            background: #111;
+            transform: scale(1.02);
+        }
+        .fixed-arrow::before {
+            content: "← ";
+            font-size: 2rem;
+            font-weight: 400;
+            margin-right: 6px;
+        }
+
+        /* tarjeta de conector */
+        .connector-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 2rem 2.5rem;
+            margin: 1rem 0 1.5rem 0;
+            border: 1px solid #c0c0c0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+        }
+        .connector-header {
+            display: flex;
+            align-items: baseline;
+            gap: 20px;
+            border-bottom: 1px solid #aaa;
+            padding-bottom: 0.8rem;
+            margin-bottom: 2rem;
+        }
+        .symbol {
+            font-size: 3rem;
+            font-weight: 500;
+            background: #ececec;
+            padding: 0.2rem 1.4rem;
+            border-radius: 70px;
+            color: #111;
+            font-family: 'Courier New', monospace;
+        }
+        .colloquial {
+            font-size: 1.8rem;
+            color: #444;
+        }
+        .explanation {
+            font-size: 1.2rem;
+            background: #f5f5f5;
+            padding: 1.2rem 2rem;
+            border-radius: 18px;
+            margin: 1.5rem 0;
+            color: #1c1c1c;
+        }
+
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin: 30px 0 25px;
+        }
+        .example-item {
+            flex: 1 1 200px;
+            padding: 1.1rem 1.8rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            background: #f2f2f2;
+            border-left: 7px solid;
+        }
+        .true-ex {
+            border-left-color: #2a7a4a;
+        }
+        .false-ex {
+            border-left-color: #b13e3e;
+        }
+
+        .truth-table {
+            background: #1e1e1e;
+            color: #ececec;
+            padding: 1.5rem;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            border: 1px solid #5a5a5a;
+        }
+        .truth-table table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+        }
+        .truth-table th {
+            color: #c0c0c0;
+            font-weight: 500;
+            padding: 0.5rem;
+            border-bottom: 1px solid #777;
+        }
+        .truth-table td {
+            padding: 0.4rem;
+        }
+
+        /* barra de navegación (flechas) */
+        .nav-row {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .nav-arrow {
+            background: #2b2b2b;
+            color: white;
+            font-size: 1.5rem;
+            padding: 0.8rem 2.2rem 0.8rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            border: none;
+            transition: 0.15s;
+            font-weight: 350;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-arrow.back {
+            clip-path: polygon(15% 0, 100% 0, 100% 100%, 15% 100%, 0 50%);
+            padding-left: 2.8rem;
+        }
+        .nav-arrow.forward {
+            clip-path: polygon(0 0, 85% 0, 100% 50%, 85% 100%, 0 100%);
+            padding-right: 2.8rem;
+        }
+        .nav-arrow:hover {
+            background: #111;
+            transform: translateX(3px);
+        }
+        .nav-arrow.back:hover {
+            transform: translateX(-3px);
+        }
+
+        .exercise-arrow {
+            background: #2b2b2b;
+            color: white;
+            font-size: 2rem;
+            padding: 1rem 4rem 1rem 2.5rem;
+            clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+            border-radius: 60px;
+            cursor: pointer;
+            margin: 30px 0 15px;
+            width: fit-content;
+            border: none;
+            transition: 0.2s;
+        }
+        .exercise-arrow:hover {
+            background: #111;
+            padding-left: 3.2rem;
+        }
+
+        .exercises-placeholder {
+            background: #f2f2f2;
+            border-radius: 32px;
+            padding: 4rem 2rem;
+            text-align: center;
+            border: 1px solid #b0b0b0;
+            font-size: 2.2rem;
+            color: #2e2e2e;
+            font-weight: 300;
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- SECCIÓN 1: TEORÍA (se oculta al hacer scroll) -->
+        <div id="theorySection" class="section">
+            <div class="theory-box">
+                <h1>Lógica proposicional</h1>
+                <p>Rama de la lógica que estudia proposiciones (enunciados que pueden ser verdaderos o falsos) y cómo se combinan mediante conectores. El valor de verdad es lo único relevante.</p>
+                <p>Una proposición simple: "hoy es lunes" (V o F). Al unirlas obtenemos proposiciones compuestas.</p>
+                <p>Ejemplo: "Está lloviendo y hace frío" (conjunción).</p>
+                <!-- Texto adicional para que haya scroll (simulado) -->
+                <div style="height: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: PROMPT "conectores · toca para continuar" -->
+        <div id="promptSection" class="section hidden">
+            <div class="prompt-area" id="promptClick">
+                <div class="prompt-text">conectores · toca para continuar</div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 3: ÁRBOL DE CONECTORES (con flecha fija y navegación) -->
+        <div id="treeSection" class="section hidden tree-wrapper">
+            <!-- flecha ficha esquina (volver al primer conector) -->
+            <div class="fixed-arrow" id="resetArrow">conectores</div>
+
+            <!-- contenedor donde se pinta el conector actual -->
+            <div id="connectorDisplay"></div>
+
+            <!-- contenedor para navegación (atrás/siguiente o flecha a ejercicios) -->
+            <div id="navigation"></div>
+        </div>
+
+        <!-- SECCIÓN 4: EJERCICIOS -->
+        <div id="exerciseSection" class="section hidden">
+            <div class="exercises-placeholder">
+                ejercicios · espacio reservado
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Elementos del DOM
+            const theorySec = document.getElementById('theorySection');
+            const promptSec = document.getElementById('promptSection');
+            const treeSec = document.getElementById('treeSection');
+            const exerciseSec = document.getElementById('exerciseSection');
+            const promptClick = document.getElementById('promptClick');
+            const connectorDisplay = document.getElementById('connectorDisplay');
+            const navigation = document.getElementById('navigation');
+            const resetArrow = document.getElementById('resetArrow');
+
+            // Base de datos de conectores (ajustada)
+            const conectores = [
+                { // 0: conjunción
+                    nombre: 'Conjunción',
+                    simbolo: '∧',
+                    coloquial: 'y',
+                    explicacion: 'La conjunción es verdadera solo cuando ambas proposiciones son verdaderas.',
+                    ejemplos: [
+                        { texto: '“hoy es lunes (V) y hace sol (V)” → verdadero', valor: true },
+                        { texto: '“hoy es lunes (V) y hace sol (F)” → falso', valor: false }
+                    ],
+                    tabla: {
+                        heads: ['p', 'q', 'p ∧ q'],
+                        filas: [
+                            ['V', 'V', 'V'],
+                            ['V', 'F', 'F'],
+                            ['F', 'V', 'F'],
+                            ['F', 'F', 'F']
+                        ]
+                    }
+                },
+                { // 1: disyunción inclusiva
+                    nombre: 'Disyunción (inclusiva)',
+                    simbolo: '∨',
+                    coloquial: 'o (o ambos)',
+                    explicacion: 'Verdadera si al menos una de las proposiciones es verdadera.',
+                    ejemplos: [
+                        { texto: '“hoy llueve (V) o es domingo (F)” → verdadero', valor: true },
+                        { texto: '“hoy llueve (F) o es domingo (F)” → falso', valor: false }
+                    ],
+                    tabla: {
+                        heads: ['p', 'q', 'p ∨ q'],
+                        filas: [
+                            ['V', 'V', 'V'],
+                            ['V', 'F', 'V'],
+                            ['F', 'V', 'V'],
+                            ['F', 'F', 'F']
+                        ]
+                    }
+                },
+                { // 2: disyunción excluyente (XOR) con coloquial personalizado
+                    nombre: 'Disyunción excluyente',
+                    simbolo: '⊻',
+                    coloquial: 'o (primera) o (segunda) [una u otra, no ambas]',
+                    explicacion: 'Verdadero solo cuando exactamente una de las proposiciones es verdadera.',
+                    ejemplos: [
+                        { texto: '“hoy llueve (V) o es domingo (F)” → verdadero', valor: true },
+                        { texto: '“hoy llueve (V) y es domingo (V)” → falso (ambas)', valor: false }
+                    ],
+                    tabla: {
+                        heads: ['p', 'q', 'p ⊻ q'],
+                        filas: [
+                            ['V', 'V', 'F'],
+                            ['V', 'F', 'V'],
+                            ['F', 'V', 'V'],
+                            ['F', 'F', 'F']
+                        ]
+                    }
+                },
+                { // 3: condicional con símbolo "=>"
+                    nombre: 'Condicional',
+                    simbolo: '=>',
+                    coloquial: 'si... entonces',
+                    explicacion: 'Solo es falso cuando la primera proposición (antecedente) es verdadera y la segunda (consecuente) es falsa.',
+                    ejemplos: [
+                        { texto: '“si estudio (V) entonces apruebo (V)” → verdadero', valor: true },
+                        { texto: '“si estudio (V) entonces apruebo (F)” → falso', valor: false }
+                    ],
+                    tabla: {
+                        heads: ['p', 'q', 'p => q'],
+                        filas: [
+                            ['V', 'V', 'V'],
+                            ['V', 'F', 'F'],
+                            ['F', 'V', 'V'],
+                            ['F', 'F', 'V']
+                        ]
+                    }
+                },
+                { // 4: bicondicional con símbolo "<=>"
+                    nombre: 'Bicondicional',
+                    simbolo: '<=>',
+                    coloquial: 'si y solo si',
+                    explicacion: 'Verdadero cuando ambas proposiciones tienen el mismo valor de verdad.',
+                    ejemplos: [
+                        { texto: '“hace sol (V) si y solo si es de día (V)” → verdadero', valor: true },
+                        { texto: '“hace sol (V) si y solo si es de día (F)” → falso', valor: false }
+                    ],
+                    tabla: {
+                        heads: ['p', 'q', 'p <=> q'],
+                        filas: [
+                            ['V', 'V', 'V'],
+                            ['V', 'F', 'F'],
+                            ['F', 'V', 'F'],
+                            ['F', 'F', 'V']
+                        ]
+                    }
+                }
+            ];
+
+            let currentIndex = 0;  // 0 = conjunción
+
+            // ---------- UTILS: mostrar sección ----------
+            function showSection(section) {
+                [theorySec, promptSec, treeSec, exerciseSec].forEach(s => s.classList.add('hidden'));
+                section.classList.remove('hidden');
+            }
+
+            // ---------- SCROLL: pasar de teoría a prompt ----------
+            // Detectamos scroll en la ventana, pero solo cuando la teoría está visible.
+            window.addEventListener('wheel', function(e) {
+                if (!theorySec.classList.contains('hidden') && e.deltaY > 0) {
+                    // scroll hacia abajo: ocultar teoría y mostrar prompt
+                    theorySec.classList.add('fade-out');
+                    setTimeout(() => {
+                        // Asegurar que teoría sigue oculta y mostramos prompt
+                        if (!theorySec.classList.contains('hidden')) {
+                            theorySec.classList.add('hidden');
+                            theorySec.classList.remove('fade-out');
+                            promptSec.classList.remove('hidden');
+                        }
+                    }, 400); // duración de la transición
+                }
+            });
+
+            // también si el usuario hace scroll estando en teoría, pero queremos que solo una vez.
+            // por si acaso, añadimos un flag para no repetir
+            // pero con el fade-out y hidden controlamos.
+
+            // ---------- PROMPT: clic para ir al árbol ----------
+            promptClick.addEventListener('click', function() {
+                showSection(treeSec);
+                currentIndex = 0;          // empezar por conjunción
+                renderConnector(currentIndex);
+            });
+
+            // ---------- FLECHA FIJA (esquina) reinicia al primer conector ----------
+            resetArrow.addEventListener('click', function() {
+                if (!treeSec.classList.contains('hidden')) {
+                    currentIndex = 0;
+                    renderConnector(currentIndex);
+                }
+            });
+
+            // ---------- RENDER CONECTOR SEGÚN ÍNDICE ----------
+            function renderConnector(idx) {
+                if (idx >= conectores.length) {
+                    // mostramos flecha a ejercicios y limpiamos contenido
+                    connectorDisplay.innerHTML = '';
+                    navigation.innerHTML = `
+                        <div class="exercise-arrow" id="gotoExercises">ir a ejercicios →</div>
+                    `;
+                    document.getElementById('gotoExercises').addEventListener('click', function() {
+                        showSection(exerciseSec);
+                    });
+                    return;
+                }
+
+                const c = conectores[idx];
+
+                // Construir ejemplos HTML
+                let ejemplosHtml = '';
+                c.ejemplos.forEach(ex => {
+                    let clase = ex.valor ? 'true-ex' : 'false-ex';
+                    ejemplosHtml += `<div class="example-item ${clase}">${ex.texto}</div>`;
+                });
+
+                // Tabla de verdad
+                let tablaHtml = '<table>';
+                tablaHtml += '<tr>';
+                c.tabla.heads.forEach(h => tablaHtml += `<th>${h}</th>`);
+                tablaHtml += '</tr>';
+                c.tabla.filas.forEach(row => {
+                    tablaHtml += '<tr>';
+                    row.forEach(cell => tablaHtml += `<td>${cell}</td>`);
+                    tablaHtml += '</tr>';
+                });
+                tablaHtml += '</table>';
+
+                const card = `
+                    <div class="connector-card">
+                        <div class="connector-header">
+                            <span class="symbol">${c.simbolo}</span>
+                            <span class="colloquial">${c.coloquial}</span>
+                        </div>
+                        <div class="explanation">${c.explicacion}</div>
+                        <div class="examples">
+                            ${ejemplosHtml}
+                        </div>
+                        <div class="truth-table">
+                            ${tablaHtml}
+                        </div>
+                    </div>
+                `;
+                connectorDisplay.innerHTML = card;
+
+                // Construir navegación
+                let navHtml = '<div class="nav-row">';
+
+                // Flecha atrás (excepto en el primer conector)
+                if (idx > 0) {
+                    navHtml += `<button class="nav-arrow back" id="backBtn">← anterior</button>`;
+                }
+
+                // Flecha adelante (excepto en el último, que se reemplaza por flecha a ejercicios fuera del nav-row)
+                if (idx < conectores.length - 1) {
+                    navHtml += `<button class="nav-arrow forward" id="forwardBtn">siguiente →</button>`;
+                }
+
+                navHtml += '</div>';
+
+                // Si es el último, no ponemos flecha adelante en el nav-row, luego añadiremos la flecha especial
+                navigation.innerHTML = navHtml;
+
+                // Eventos de navegación
+                if (idx > 0) {
+                    document.getElementById('backBtn').addEventListener('click', function() {
+                        currentIndex--;
+                        renderConnector(currentIndex);
+                    });
+                }
+                if (idx < conectores.length - 1) {
+                    document.getElementById('forwardBtn').addEventListener('click', function() {
+                        currentIndex++;
+                        renderConnector(currentIndex);
+                    });
+                }
+
+                // Si es el último, añadimos la flecha a ejercicios después del nav-row
+                if (idx === conectores.length - 1) {
+                    const extra = document.createElement('div');
+                    extra.className = 'exercise-arrow';
+                    extra.id = 'gotoExercises';
+                    extra.innerText = 'ir a ejercicios →';
+                    navigation.appendChild(extra);
+                    document.getElementById('gotoExercises').addEventListener('click', function() {
+                        showSection(exerciseSec);
+                    });
+                }
+            }
+
+            // ---------- INICIAL: mostramos teoría ----------
+            showSection(theorySec);
+            // Aseguramos que el árbol no tenga nada por si acaso
+            connectorDisplay.innerHTML = '';
+            navigation.innerHTML = '';
+        })();
+    </script>
+</body>
+</html>

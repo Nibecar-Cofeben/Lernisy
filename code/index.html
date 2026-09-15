@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lernisy Code · Aprende a Programar Paso a Paso</title>
+    <meta name="description" content="Aprende programación desde cero con lecciones explicadas paso a paso, ejercicios prácticos y consola en vivo. Cursos de Lógica, Web y Videojuegos.">
+    <base href="/lernisy/code/">
+    <link rel="icon" type="image/png" href="/lernisy/code/favico.png">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+    <!-- Google Fonts & Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/lernisy/code/style.css">
+</head>
+<body class="code-app">
+
+    <!-- BARRA SUPERIOR (HEADER) -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="brand-badge" onclick="showCatalogView()">
+                <img src="lernisy_logo.png" alt="Lernisy" style="width:28px; height:28px; object-fit:contain; filter:drop-shadow(0 2px 6px rgba(124,58,237,0.6));">
+                <span class="brand-title">Lernisy Code</span>
+            </div>
+
+            <!-- Navegación -->
+            <nav class="nav-pills">
+                <button class="nav-pill-btn active" id="navCatalog" onclick="showCatalogView()">
+                    <i class="fas fa-th-list"></i> Cursos y Clases
+                </button>
+                <button class="nav-pill-btn" id="navWorkspace" onclick="showWorkspaceView()">
+                    <i class="fas fa-terminal"></i> Espacio de Práctica
+                </button>
+                <button class="nav-pill-btn" id="navSandbox" onclick="showSandboxView()">
+                    <i class="fas fa-laptop-code"></i> Sandbox Libre
+                </button>
+            </nav>
+        </div>
+
+        <div class="topbar-right">
+            <div class="user-chip">
+                <span id="userAvatar">🎓</span>
+                <span id="userNick" style="color:var(--primary); font-family:var(--font-mono);">@invitado</span>
+                <span class="xp-pill"><i class="fas fa-bolt"></i> <span id="userXp">0</span> XP</span>
+            </div>
+
+            <button class="btn-tool" onclick="toggleFullScreen()" title="Pantalla Completa (F11)">
+                <i class="fas fa-expand" id="fsIcon"></i>
+            </button>
+
+            <a href="/lernisy/" class="btn-tool" style="text-decoration:none;" title="Volver a Lernisy">
+                <i class="fas fa-arrow-left"></i> <span style="font-size:0.8rem; margin-left:4px;">Lernisy</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- VIEWPORT PRINCIPAL -->
+    <main class="main-viewport">
+
+        <!-- ==================================================================
+             VISTA 1: CATÁLOGO DE CURSOS Y CLASES ESTRUCTURADAS (DEFAULT)
+             ================================================================== -->
+        <section id="view-catalog" class="screen-panel active">
+            <div class="catalog-wrapper">
+                
+                <!-- Encabezado del catálogo -->
+                <div class="catalog-header-card">
+                    <div>
+                        <span class="course-pill">RUTAS FORMATIVAS</span>
+                        <h1 style="font-size:1.8rem; font-weight:800; margin:8px 0 6px 0;">Cursos de Programación Estructurados</h1>
+                        <p style="color:var(--text-muted); font-size:0.95rem; margin:0; max-width:650px;">
+                            Aprende paso a paso: cada clase incluye una explicación teórica clara con ejemplos de la vida real, un desafío práctico y validación inmediata de tu código.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Grid de Cursos -->
+                <div class="courses-grid" id="coursesGrid"></div>
+
+                <!-- Índice de Clases del Curso Seleccionado -->
+                <div class="syllabus-panel" id="syllabusPanel" style="display:none;">
+                    <div class="syllabus-header">
+                        <div>
+                            <span style="font-size:0.75rem; color:var(--primary); font-weight:700;" id="syllabusCoursePill">CURSO ACTIVO</span>
+                            <h2 style="font-size:1.4rem; font-weight:800; margin:4px 0 2px 0;" id="syllabusCourseTitle">Título del Curso</h2>
+                            <p style="color:var(--text-muted); font-size:0.88rem; margin:0;" id="syllabusCourseDesc">Descripción del curso.</p>
+                        </div>
+                        <button class="btn-tool" onclick="closeSyllabus()"><i class="fas fa-times"></i> Cerrar</button>
+                    </div>
+                    <div class="lessons-list" id="lessonsList"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             VISTA 2: ESPACIO DE TRABAJO DE LA CLASE (EXPLICACIÓN + EDITOR)
+             ================================================================== -->
+        <section id="view-workspace" class="screen-panel">
+            <div class="workspace-split">
+                
+                <!-- Panel Izquierdo: Explicación Pedagógica Paso a Paso -->
+                <aside class="theory-panel" id="theoryPanel">
+                    <div class="theory-header">
+                        <div>
+                            <span class="badge-tag" id="lessonBadge">CLASE 1.1</span>
+                            <h2 class="theory-title" id="lessonTitle">Título de la Clase</h2>
+                        </div>
+                        <button class="btn-tool" onclick="showCatalogView()" title="Volver al temario"><i class="fas fa-list"></i> Clases</button>
+                    </div>
+
+                    <div class="theory-body">
+                        <!-- Sección 1: ¿Qué es este concepto? -->
+                        <div class="theory-card">
+                            <h4 class="section-label"><i class="fas fa-book-reader" style="color:var(--primary);"></i> 1. Explicación del Concepto</h4>
+                            <div id="lessonTheoryText" class="rich-text"></div>
+                        </div>
+
+                        <!-- Sección 2: Ejemplo Comentado -->
+                        <div class="theory-card">
+                            <h4 class="section-label"><i class="fas fa-code" style="color:var(--accent-emerald);"></i> 2. Ejemplo de Código</h4>
+                            <pre class="code-sample-box" id="lessonCodeSample"></pre>
+                        </div>
+
+                        <!-- Sección 3: El Desafío -->
+                        <div class="theory-card task-card">
+                            <h4 class="section-label"><i class="fas fa-bullseye" style="color:var(--accent-amber);"></i> 3. Tu Desafío</h4>
+                            <div id="lessonTaskText" class="rich-text"></div>
+                            <div class="requirements-box" id="lessonRequirements"></div>
+                        </div>
+
+                        <!-- Pista Expandible -->
+                        <button class="btn-subtle" style="width:100%; justify-content:center;" onclick="toggleLessonHint()">
+                            <i class="fas fa-lightbulb" style="color:var(--accent-amber);"></i> <span id="hintBtnText">¿Necesitas una pista?</span>
+                        </button>
+                        <div class="hint-box" id="lessonHintBox" style="display:none;"></div>
+                    </div>
+                </aside>
+
+                <!-- Panel Derecho: Editor de Código Limpio + Consola / Preview -->
+                <section class="editor-panel">
+                    
+                    <!-- Barra de pestañas del editor -->
+                    <div class="editor-bar">
+                        <div class="editor-mode-indicator" id="editorModeTag">
+                            <i class="fas fa-terminal"></i> Modo: <strong id="editorModeName">JavaScript / Consola</strong>
+                        </div>
+
+                        <!-- Pestañas de archivos (para lecciones web) -->
+                        <div class="web-tabs" id="webFileTabs" style="display:none;">
+                            <button class="file-tab active" id="tabHtml" onclick="switchFileTab('html')"><i class="fab fa-html5" style="color:#e34f26;"></i> index.html</button>
+                            <button class="file-tab" id="tabCss" onclick="switchFileTab('css')"><i class="fab fa-css3-alt" style="color:#264de4;"></i> style.css</button>
+                            <button class="file-tab" id="tabJs" onclick="switchFileTab('js')"><i class="fab fa-js" style="color:#f7df1e;"></i> script.js</button>
+                        </div>
+
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn-run" onclick="runAndValidateLesson()"><i class="fas fa-play"></i> Ejecutar (Ctrl+Enter)</button>
+                            <button class="btn-tool" onclick="resetLessonCode()" title="Reiniciar código base"><i class="fas fa-undo"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor del Editor con Números de Línea -->
+                    <div class="code-area-wrapper">
+                        <div class="gutter" id="lineGutter">1</div>
+                        <textarea class="code-editor" id="codeEditorMain" spellcheck="false" placeholder="// Escribe tu código aquí..."></textarea>
+                        
+                        <!-- Textareas auxiliares para modo web (CSS y JS) -->
+                        <textarea class="code-editor" id="codeEditorCss" spellcheck="false" style="display:none;" placeholder="/* Escribe tu CSS aquí */"></textarea>
+                        <textarea class="code-editor" id="codeEditorJs" spellcheck="false" style="display:none;" placeholder="// Escribe tu JavaScript aquí"></textarea>
+                    </div>
+
+                    <!-- Panel de Salida: Consola Interactiva o Preview Web -->
+                    <div class="output-panel" id="outputPanel">
+                        <div class="output-bar">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-terminal"></i> <span>Salida de Consola / Resultados</span>
+                            </div>
+                            <span class="test-pill" id="testResultPill">Esperando ejecución...</span>
+                        </div>
+
+                        <!-- Consola de Salida -->
+                        <div class="console-box" id="consoleOutput">> Tu salida de consola aparecerá aquí...</div>
+
+                        <!-- Iframe Preview (solo para lecciones Web) -->
+                        <iframe class="web-preview-frame" id="previewFrame" sandbox="allow-scripts allow-modals" style="display:none;"></iframe>
+                    </div>
+
+                </section>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             VISTA 3: SANDBOX LIBRE (PROYECTOS PROPIOS)
+             ================================================================== -->
+        <section id="view-sandbox" class="screen-panel">
+            <div class="sandbox-wrapper">
+                <div class="sandbox-toolbar">
+                    <div>
+                        <h3 style="font-size:1.15rem; font-weight:800; margin:0;">Sandbox Libre</h3>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">Experimenta sin restricciones.</p>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-tool" onclick="loadSandboxPreset('canvas')"><i class="fas fa-gamepad"></i> Demo Canvas</button>
+                        <button class="btn-tool" onclick="loadSandboxPreset('counter')"><i class="fas fa-mouse-pointer"></i> Demo Clicker</button>
+                        <button class="btn-run" onclick="runSandbox()"><i class="fas fa-play"></i> Ejecutar</button>
+                        <button class="btn-tool" onclick="downloadSandbox()"><i class="fas fa-download"></i> Descargar</button>
+                    </div>
+                </div>
+
+                <div class="sandbox-workspace">
+                    <div class="sandbox-editor-col">
+                        <div class="editor-bar">
+                            <div class="web-tabs">
+                                <button class="file-tab active" id="sbTabHtml" onclick="switchSbTab('html')">index.html</button>
+                                <button class="file-tab" id="sbTabCss" onclick="switchSbTab('css')">style.css</button>
+                                <button class="file-tab" id="sbTabJs" onclick="switchSbTab('js')">script.js</button>
+                            </div>
+                        </div>
+                        <div class="code-area-wrapper">
+                            <div class="gutter" id="sbGutter">1</div>
+                            <textarea class="code-editor" id="sbEditorHtml" spellcheck="false" placeholder="<!-- Escribe tu HTML -->"></textarea>
+                            <textarea class="code-editor" id="sbEditorCss" spellcheck="false" style="display:none;" placeholder="/* Escribe tu CSS */"></textarea>
+                            <textarea class="code-editor" id="sbEditorJs" spellcheck="false" style="display:none;" placeholder="// Escribe tu JS */"></textarea>
+                        </div>
+                    </div>
+                    <div class="sandbox-preview-col">
+                        <div class="output-bar">
+                            <span><i class="fas fa-desktop"></i> Vista Previa</span>
+                            <button class="btn-tool" onclick="runSandbox()"><i class="fas fa-sync-alt"></i></button>
+                        </div>
+                        <iframe class="web-preview-frame" id="sbPreviewFrame" sandbox="allow-scripts allow-modals"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- STATUS BAR INFERIOR (26px) -->
+    <footer class="statusbar">
+        <div class="sb-left">
+            <span id="sbStatusText"><i class="fas fa-circle" style="color:var(--accent-emerald); font-size:0.6rem;"></i> Listo</span>
+            <span id="sbCurrentLessonTitle">Curso: Lógica & JavaScript</span>
+            <span id="sbCursorPos">Ln 1, Col 1</span>
+        </div>
+        <div class="sb-right">
+            <span>UTF-8</span>
+            <span>Espacios: 2</span>
+            <span style="cursor:pointer;" onclick="toggleFullScreen()"><i class="fas fa-expand"></i> Pantalla Completa</span>
+        </div>
+    </footer>
+
+    <script src="/lernisy/code/script.js"></script>
+</body>
+</html>
