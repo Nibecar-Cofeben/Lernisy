@@ -52,7 +52,8 @@
     </div>
 
     <button class="corner-btn account" type="button" id="btn-account">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <span class="btn-avatar-mini" id="btn-account-avatar" hidden></span>
+      <svg id="btn-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
         <circle cx="12" cy="7" r="4"/>
       </svg>
@@ -60,7 +61,7 @@
     </button>
   </div>
 
-  <div class="shell">
+  <div class="shell" id="hub-shell">
     <main class="main-center">
       <div class="brand">
         <h1>LERNISY</h1>
@@ -118,9 +119,45 @@
     </main>
   </div>
 
-  <button class="cesar-corner" type="button" aria-label="Hablar con Caesar" title="Caesar">
+  <button class="cesar-corner" id="btn-caesar" type="button" aria-label="Hablar con Caesar" title="Caesar">
     <img src="Teacher.png" alt="Caesar" />
   </button>
+
+  <!-- Modal Caesar (Profesor de IA - Motor estilo Pluxy) -->
+  <div class="modal-backdrop" id="modal-caesar" hidden>
+    <div class="caesar-card" role="dialog" aria-modal="true" aria-labelledby="caesar-title">
+      <div class="caesar-header">
+        <div class="caesar-id">
+          <img src="Teacher.png" alt="Caesar" />
+          <div>
+            <h3 id="caesar-title">Caesar <span class="caesar-badge" data-i18n="caesar.badge">Profesor IA</span></h3>
+            <p data-i18n="caesar.hint">Tu profesor inteligente en Lernisy</p>
+          </div>
+        </div>
+        <button class="modal-close" id="close-caesar" type="button" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="caesar-quick" id="caesar-quick">
+        <button type="button" class="quick-chip" data-quick="explain" data-i18n="caesar.q_explain">📚 Explicar tema</button>
+        <button type="button" class="quick-chip" data-quick="quiz" data-i18n="caesar.q_quiz">📝 Hacer quiz</button>
+        <button type="button" class="quick-chip" data-quick="summary" data-i18n="caesar.q_summary">💡 Resumir</button>
+        <button type="button" class="quick-chip" data-quick="code" data-i18n="caesar.q_code">💻 Código</button>
+        <button type="button" class="quick-chip" data-quick="lang" data-i18n="caesar.q_lang">🌍 Idioma</button>
+      </div>
+
+      <div class="caesar-messages" id="caesar-messages">
+        <div class="caesar-msg ai">
+          <img src="Teacher.png" alt="Caesar" />
+          <div class="msg-bubble" data-i18n="caesar.welcome">¡Hola! Soy Caesar, tu profesor de IA en Lernisy. Preguntame sobre cualquier materia, idioma, código o pedime un quiz para practicar.</div>
+        </div>
+      </div>
+
+      <form class="caesar-input-row" id="caesar-form">
+        <input type="text" id="caesar-input" data-i18n-ph="caesar.ph" placeholder="Escribile a Caesar..." autocomplete="off" />
+        <button type="submit" id="caesar-send" aria-label="Enviar">➤</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal Cuenta (Firebase Auth real + Nickname vinculado con Plux) -->
   <div class="modal-backdrop" id="modal-account" hidden>
@@ -166,7 +203,8 @@
 
         <div class="nc-logged" id="nc-logged" hidden>
           <div class="user-row">
-            <div class="user-avatar" id="nc-avatar">U</div>
+            <input type="file" id="profile-photo-input" accept="image/*" hidden />
+            <button class="user-avatar clickable" id="nc-avatar" type="button" title="Cambiar foto de perfil">U</button>
             <div class="logged-info">
               <strong id="nc-user-name">Usuario</strong>
               <span class="sub-email" id="nc-user-email"></span>
@@ -192,6 +230,13 @@
               <span>@</span>
               <input type="text" id="nick-input" data-i18n-ph="account.nick_ph" placeholder="tu_nickname" minlength="3" maxlength="24" required />
             </div>
+            <label class="nick-check" id="nick-has-pass-wrap">
+              <input type="checkbox" id="nick-has-pass" />
+              <span data-i18n="account.nick_want_pass">Quiero contraseña (opcional)</span>
+            </label>
+            <div id="nick-pass-wrap" hidden>
+              <input type="password" id="nick-pass" data-i18n-ph="account.nick_pass_ph" placeholder="Contraseña del nickname" autocomplete="current-password" />
+            </div>
             <p class="nick-hint" id="nick-hint" data-i18n="account.nick_hint_create">Elegí tu @usuario único para Lernisy.</p>
             <p class="form-msg" id="nick-msg" hidden></p>
             <button class="btn-accent" type="submit" id="nick-submit" data-i18n="account.nick_save">Guardar nickname</button>
@@ -209,10 +254,22 @@
     </div>
   </div>
 
+  <!-- Vista Pantalla Completa: Recorrido Escolar -->
+  <section class="fullscreen-view" id="view-recorrido" hidden aria-label="Recorrido escolar">
+    <div class="rec-shell">
+      <header class="rec-topbar">
+        <button type="button" class="corner-btn" id="btn-recorrido-home">← LERNISY</button>
+        <h1 class="rec-page-title" data-i18n="menu.recorrido.title">Recorrido escolar</h1>
+      </header>
+      <div id="recorrido-content"></div>
+    </div>
+  </section>
+
   <script src="firebase/firebase-app-compat.js"></script>
   <script src="firebase/firebase-auth-compat.js"></script>
   <script src="firebase/firebase-firestore-compat.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/recorrido.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

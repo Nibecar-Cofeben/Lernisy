@@ -20,6 +20,35 @@ if (typeof firebase !== 'undefined') {
   db = firebase.firestore();
 }
 
+async function ensureAuthSession() {
+  if (!auth) return null;
+  if (auth.currentUser) return auth.currentUser;
+  try {
+    const cred = await auth.signInAnonymously();
+    return cred.user;
+  } catch (err) {
+    console.warn('Anonymous auth fallback failed:', err);
+    return null;
+  }
+}
+
+async function hashPassword(password, salt = 'plux_salt_v1') {
+  if (!password) return null;
+  try {
+    if (window.crypto && window.crypto.subtle) {
+      const data = new TextEncoder().encode(password + ':' + salt);
+      const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch (_) {}
+  let h = 0;
+  const str = password + ':' + salt;
+  for (let i = 0; i < str.length; i++) h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  return 'fallback_' + Math.abs(h).toString(16);
+}
+
 // ===== I18N =====
 let currentLang = localStorage.getItem('Lernisy_lang') || 'es';
 if (!window.LERNISY_I18N || !window.LERNISY_I18N[currentLang]) currentLang = 'es';
@@ -104,6 +133,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeAllDropdowns();
     closeAccountModal();
+    if (modalCaesar) modalCaesar.hidden = true;
+    if (window.LernisyRecorrido) window.LernisyRecorrido.close();
   }
 });
 
@@ -222,20 +253,104 @@ document.getElementById('btn-google-login').addEventListener('click', async () =
 });
 
 document.getElementById('nc-logout').addEventListener('click', async () => {
-  if (auth) await auth.signOut();
+  localStorage.removeItem('Lernisy_nickname');
+  localStorage.removeItem('Lernisy_nickname_source');
+  localStorage.removeItem('Lernisy_photo');
+  if (auth) {
+    await auth.signOut();
+    await ensureAuthSession();
+  }
+  updateAvatarUI(null);
+  updateNickUI();
 });
 
-// ===== NICKNAME (Crear o Importar de Plux y vincular) =====
+// ===== FOTO DE PERFIL =====
+const profilePhotoInput = document.getElementById('profile-photo-input');
+const btnAccountAvatar = document.getElementById('btn-account-avatar');
+const btnAccountIcon = document.getElementById('btn-account-icon');
+
+function updateAvatarUI(photoUrl, fallbackChar = 'U') {
+  const saved = photoUrl || localStorage.getItem('Lernisy_photo');
+  if (saved) {
+    ncAvatar.innerHTML = `<img src="${saved}" alt="Avatar" />`;
+    btnAccountAvatar.innerHTML = `<img src="${saved}" alt="Avatar" />`;
+    btnAccountAvatar.hidden = false;
+    btnAccountIcon.hidden = true;
+  } else {
+    ncAvatar.textContent = fallbackChar;
+    btnAccountAvatar.hidden = true;
+    btnAccountIcon.hidden = false;
+  }
+}
+
+ncAvatar.addEventListener('click', () => {
+  profilePhotoInput.click();
+});
+
+function compressImageToDataUrl(file, maxSize = 220) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+profilePhotoInput.addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  try {
+    const dataUrl = await compressImageToDataUrl(file);
+    localStorage.setItem('Lernisy_photo', dataUrl);
+    updateAvatarUI(dataUrl);
+    const realUser = currentUser && !currentUser.isAnonymous ? currentUser : null;
+    const savedNick = localStorage.getItem('Lernisy_nickname');
+    const docId = realUser ? realUser.uid : savedNick;
+    if (db && docId) {
+      await db.collection('lernisy_usuarios').doc(docId).set({
+        photoUrl: dataUrl,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+  } catch (_) {}
+  profilePhotoInput.value = '';
+});
+
+// ===== NICKNAME (Crear o Importar de Plux con motor de contraseña) =====
 let nickMode = 'create';
 const nickSetup = document.getElementById('nick-setup');
 const nickLinked = document.getElementById('nick-linked');
 const nickForm = document.getElementById('nick-form');
 const nickInput = document.getElementById('nick-input');
+const nickHasPassWrap = document.getElementById('nick-has-pass-wrap');
+const nickHasPass = document.getElementById('nick-has-pass');
+const nickPassWrap = document.getElementById('nick-pass-wrap');
+const nickPassInput = document.getElementById('nick-pass');
 const nickHint = document.getElementById('nick-hint');
 const nickSubmit = document.getElementById('nick-submit');
 const nickMsg = document.getElementById('nick-msg');
 const nickDisplay = document.getElementById('nick-display');
 const nickBadge = document.getElementById('nick-badge');
+
+nickHasPass.addEventListener('change', () => {
+  nickPassWrap.hidden = !nickHasPass.checked;
+  if (nickHasPass.checked) nickPassInput.focus();
+  else nickPassInput.value = '';
+});
 
 function updateNickUI() {
   const savedNick = localStorage.getItem('Lernisy_nickname');
@@ -244,9 +359,12 @@ function updateNickUI() {
   if (nickMode === 'import') {
     nickHint.textContent = t('account.nick_hint_import');
     nickSubmit.textContent = t('account.nick_import_btn');
+    nickHasPassWrap.hidden = true;
   } else {
     nickHint.textContent = t('account.nick_hint_create');
     nickSubmit.textContent = t('account.nick_save');
+    nickHasPassWrap.hidden = false;
+    nickPassWrap.hidden = !nickHasPass.checked;
   }
 
   if (savedNick) {
@@ -258,7 +376,7 @@ function updateNickUI() {
   } else {
     nickSetup.hidden = false;
     nickLinked.hidden = true;
-    accountBtnLabel.textContent = currentUser
+    accountBtnLabel.textContent = currentUser && !currentUser.isAnonymous
       ? (currentUser.displayName || currentUser.email.split('@')[0])
       : t('btn.account');
   }
@@ -269,6 +387,8 @@ document.querySelectorAll('[data-nick-tab]').forEach((tab) => {
     nickMode = tab.dataset.nickTab;
     document.querySelectorAll('[data-nick-tab]').forEach((el) => el.classList.remove('active'));
     tab.classList.add('active');
+    nickPassWrap.hidden = true;
+    nickPassInput.value = '';
     showMsg(nickMsg, '');
     updateNickUI();
   });
@@ -277,7 +397,7 @@ document.querySelectorAll('[data-nick-tab]').forEach((tab) => {
 nickForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   showMsg(nickMsg, '');
-  const clean = nickInput.value.trim().replace(/^@+/, '').replace(/\s+/g, '_');
+  const clean = nickInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
   if (clean.length < 3) {
     showMsg(nickMsg, t('account.err_nick_short'));
     return;
@@ -285,32 +405,49 @@ nickForm.addEventListener('submit', async (e) => {
 
   nickSubmit.disabled = true;
   try {
-    if (nickMode === 'import' && db) {
-      let pluxDoc = null;
-      const byId = await db.collection('plux_usuarios').doc(clean).get();
-      if (byId.exists) {
-        pluxDoc = byId;
-      } else {
+    await ensureAuthSession();
+    if (!db) return;
+
+    const realUser = currentUser && !currentUser.isAnonymous ? currentUser : null;
+
+    if (nickMode === 'import') {
+      let pluxDoc = await db.collection('plux_usuarios').doc(clean).get();
+      if (!pluxDoc.exists) {
         const q = await db.collection('plux_usuarios').where('nickname', '==', clean).limit(1).get();
         if (!q.empty) pluxDoc = q.docs[0];
       }
 
-      if (!pluxDoc) {
+      if (!pluxDoc.exists) {
         showMsg(nickMsg, t('account.err_plux_not_found'));
         return;
       }
 
       const pluxData = pluxDoc.data() || {};
+      if (pluxData.password) {
+        const entered = nickPassInput.value;
+        if (!entered) {
+          nickPassWrap.hidden = false;
+          nickPassInput.focus();
+          showMsg(nickMsg, t('account.nick_pass_required'));
+          return;
+        }
+        const hashed = await hashPassword(entered, 'plux_salt_v1');
+        if (hashed !== pluxData.password && entered !== pluxData.password) {
+          showMsg(nickMsg, t('account.nick_pass_wrong'));
+          return;
+        }
+      }
+
       const finalNick = pluxData.nickname || clean;
-      const docId = currentUser ? currentUser.uid : finalNick.toLowerCase();
+      const docId = realUser ? realUser.uid : finalNick.toLowerCase();
 
       await db.collection('lernisy_usuarios').doc(docId).set({
         nickname: finalNick,
         linkedPlux: true,
         pluxDocId: pluxDoc.id,
-        uid: currentUser ? currentUser.uid : (pluxData.uid || null),
-        email: currentUser ? currentUser.email : (pluxData.email || null),
-        photoUrl: pluxData.photoUrl || (currentUser ? currentUser.photoURL : null),
+        uid: realUser ? realUser.uid : (pluxData.uid || null),
+        email: realUser ? realUser.email : (pluxData.email || null),
+        photoUrl: pluxData.photoUrl || (realUser ? realUser.photoURL : null),
         tema: currentTheme,
         idioma: currentLang,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -320,29 +457,45 @@ nickForm.addEventListener('submit', async (e) => {
       localStorage.setItem('Lernisy_nickname_source', 'plux');
       showMsg(nickMsg, t('account.ok_linked_plux'), true);
       nickInput.value = '';
+      nickPassInput.value = '';
+      nickPassWrap.hidden = true;
       updateNickUI();
-    } else if (db) {
-      const existing = await db.collection('lernisy_usuarios').where('nickname', '==', clean).limit(1).get();
-      if (!existing.empty && (!currentUser || existing.docs[0].id !== currentUser.uid)) {
+    } else {
+      const existing = await db.collection('lernisy_usuarios').doc(clean).get();
+      if (existing.exists && (!realUser || existing.data().uid !== realUser.uid)) {
         showMsg(nickMsg, t('account.err_nick_taken'));
         return;
       }
 
-      const docId = currentUser ? currentUser.uid : clean.toLowerCase();
-      await db.collection('lernisy_usuarios').doc(docId).set({
+      let passHash = null;
+      if (nickHasPass.checked) {
+        const rawPass = nickPassInput.value;
+        if (rawPass.length < 4) {
+          showMsg(nickMsg, t('account.nick_pass_short'));
+          return;
+        }
+        passHash = await hashPassword(rawPass, 'plux_salt_v1');
+      }
+
+      const docId = realUser ? realUser.uid : clean;
+      const payload = {
         nickname: clean,
         linkedPlux: false,
-        uid: currentUser ? currentUser.uid : null,
-        email: currentUser ? currentUser.email : null,
+        uid: realUser ? realUser.uid : null,
+        email: realUser ? realUser.email : null,
         tema: currentTheme,
         idioma: currentLang,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
+      };
+      if (passHash) payload.password = passHash;
+
+      await db.collection('lernisy_usuarios').doc(docId).set(payload, { merge: true });
 
       localStorage.setItem('Lernisy_nickname', clean);
       localStorage.setItem('Lernisy_nickname_source', 'lernisy');
       showMsg(nickMsg, t('account.ok_saved'), true);
       nickInput.value = '';
+      nickPassInput.value = '';
       updateNickUI();
     }
   } catch (err) {
@@ -360,7 +513,7 @@ document.getElementById('nick-unlink').addEventListener('click', () => {
 });
 
 async function syncPrefsToCloud() {
-  if (!db || !currentUser) return;
+  if (!db || !currentUser || currentUser.isAnonymous) return;
   try {
     await db.collection('lernisy_usuarios').doc(currentUser.uid).set({
       tema: currentTheme,
@@ -370,20 +523,31 @@ async function syncPrefsToCloud() {
   } catch (_) {}
 }
 
+window.syncRecorridoToCloud = async function (recorridoState) {
+  if (!db) return;
+  const realUser = currentUser && !currentUser.isAnonymous ? currentUser : null;
+  const nick = localStorage.getItem('Lernisy_nickname');
+  const docId = realUser ? realUser.uid : nick;
+  if (!docId) return;
+  try {
+    await db.collection('lernisy_usuarios').doc(docId).set({
+      recorrido: recorridoState,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (_) {}
+};
+
 // ===== AUTH STATE LISTENER =====
 if (auth) {
   auth.onAuthStateChanged(async (user) => {
     currentUser = user;
-    if (user) {
+    if (user && !user.isAnonymous) {
       ncAuthPanel.hidden = true;
       ncLogged.hidden = false;
       ncUserName.textContent = user.displayName || user.email.split('@')[0];
       ncUserEmail.textContent = user.email || '';
-      if (user.photoURL) {
-        ncAvatar.innerHTML = `<img src="${user.photoURL}" alt="" />`;
-      } else {
-        ncAvatar.textContent = (user.displayName || user.email || 'U')[0].toUpperCase();
-      }
+      const ch = (user.displayName || user.email || 'U')[0].toUpperCase();
+      updateAvatarUI(user.photoURL || localStorage.getItem('Lernisy_photo'), ch);
 
       // Cargar perfil de Lernisy o detectar automáticamente el nickname de Plux
       if (db) {
@@ -395,25 +559,36 @@ if (auth) {
               localStorage.setItem('Lernisy_nickname', data.nickname);
               localStorage.setItem('Lernisy_nickname_source', data.linkedPlux ? 'plux' : 'lernisy');
             }
+            if (data.photoUrl) {
+              localStorage.setItem('Lernisy_photo', data.photoUrl);
+              updateAvatarUI(data.photoUrl, ch);
+            }
             if (data.tema) applyTheme(data.tema);
             if (data.idioma && window.LERNISY_I18N[data.idioma]) applyLanguage(data.idioma);
+            if (data.recorrido && window.LernisyRecorrido) window.LernisyRecorrido.hydrateFromCloud(data.recorrido);
           } else {
             const pluxSnap = await db.collection('plux_usuarios').doc(user.uid).get();
             if (pluxSnap.exists && pluxSnap.data().nickname) {
-              const pNick = pluxSnap.data().nickname;
+              const pData = pluxSnap.data();
+              const pNick = pData.nickname;
+              const photo = pData.photoUrl || user.photoURL || null;
               await db.collection('lernisy_usuarios').doc(user.uid).set({
                 nickname: pNick,
                 linkedPlux: true,
                 pluxDocId: pluxSnap.id,
                 uid: user.uid,
                 email: user.email,
-                photoUrl: user.photoURL || pluxSnap.data().photoUrl || null,
+                photoUrl: photo,
                 tema: currentTheme,
                 idioma: currentLang,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
               }, { merge: true });
               localStorage.setItem('Lernisy_nickname', pNick);
               localStorage.setItem('Lernisy_nickname_source', 'plux');
+              if (photo) {
+                localStorage.setItem('Lernisy_photo', photo);
+                updateAvatarUI(photo, ch);
+              }
             }
           }
         } catch (_) {}
@@ -421,11 +596,236 @@ if (auth) {
     } else {
       ncAuthPanel.hidden = false;
       ncLogged.hidden = true;
+      updateAvatarUI(localStorage.getItem('Lernisy_photo'), 'U');
     }
     updateNickUI();
   });
 }
 
+// ===== CAESAR (Profesor de IA - Motor estilo Pluxy) =====
+const CAESAR_WORKER_URL = 'https://caesar.nibecarcofeben.com/';
+const modalCaesar = document.getElementById('modal-caesar');
+const btnCaesar = document.getElementById('btn-caesar');
+const closeCaesar = document.getElementById('close-caesar');
+const caesarMessages = document.getElementById('caesar-messages');
+const caesarForm = document.getElementById('caesar-form');
+const caesarInput = document.getElementById('caesar-input');
+let caesarHistory = [];
+
+btnCaesar.addEventListener('click', () => {
+  closeAllDropdowns();
+  modalCaesar.hidden = false;
+  caesarInput.focus();
+});
+
+closeCaesar.addEventListener('click', () => { modalCaesar.hidden = true; });
+modalCaesar.addEventListener('click', (e) => {
+  if (e.target === modalCaesar) modalCaesar.hidden = true;
+});
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderMarkdown(md) {
+  const codeBlocks = [];
+  let text = escapeHtml(md).replace(/```[\w-]*\n([\s\S]*?)```/g, (_, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
+    return `\u0000CODE${idx}\u0000`;
+  });
+
+  const inline = (s) => s
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+  const lines = text.split('\n');
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Tabla Markdown
+    if (line.trim().startsWith('|') && i + 1 < lines.length && /^\s*\|[\s:-]+\|/.test(lines[i + 1])) {
+      const headers = line.trim().replace(/^\|+|\|+$/g, '').split('|').map((c) => `<th>${inline(c.trim())}</th>`).join('');
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const cells = lines[i].trim().replace(/^\|+|\|+$/g, '').split('|').map((c) => `<td>${inline(c.trim())}</td>`).join('');
+        rows.push(`<tr>${cells}</tr>`);
+        i++;
+      }
+      out.push(`<table><thead><tr>${headers}</tr></thead><tbody>${rows.join('')}</tbody></table>`);
+      continue;
+    }
+
+    if (/^###\s+/.test(line)) { out.push(`<h3>${inline(line.replace(/^###\s+/, ''))}</h3>`); i++; continue; }
+    if (/^##\s+/.test(line)) { out.push(`<h2>${inline(line.replace(/^##\s+/, ''))}</h2>`); i++; continue; }
+    if (/^#\s+/.test(line)) { out.push(`<h1>${inline(line.replace(/^#\s+/, ''))}</h1>`); i++; continue; }
+    if (/^---+$/.test(line.trim())) { out.push('<hr>'); i++; continue; }
+
+    if (/^\s*[-*]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push(`<li>${inline(lines[i].replace(/^\s*[-*]\s+/, ''))}</li>`);
+        i++;
+      }
+      out.push(`<ul>${items.join('')}</ul>`);
+      continue;
+    }
+
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(`<li>${inline(lines[i].replace(/^\s*\d+\.\s+/, ''))}</li>`);
+        i++;
+      }
+      out.push(`<ol>${items.join('')}</ol>`);
+      continue;
+    }
+
+    if (!line.trim()) { i++; continue; }
+    out.push(`<p>${inline(line)}</p>`);
+    i++;
+  }
+
+  return out.join('').replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeBlocks[Number(idx)]);
+}
+
+function appendCaesarMsg(role, text, id) {
+  const row = document.createElement('div');
+  row.className = 'caesar-msg ' + role;
+  if (id) row.id = id;
+  if (role.startsWith('ai')) {
+    const img = document.createElement('img');
+    img.src = 'Teacher.png';
+    img.alt = 'Caesar';
+    row.appendChild(img);
+  }
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  if (role === 'ai') {
+    bubble.innerHTML = renderMarkdown(text);
+  } else {
+    bubble.textContent = text;
+  }
+  row.appendChild(bubble);
+  caesarMessages.appendChild(row);
+  caesarMessages.scrollTop = caesarMessages.scrollHeight;
+  return row;
+}
+
+function executeCaesarActions(text) {
+  const actionRegex = /\[ACCION:([^\]]+)\]/gi;
+  let clean = text;
+  let match;
+  while ((match = actionRegex.exec(text)) !== null) {
+    const parts = match[1].split(':');
+    const cmd = (parts[0] || '').trim().toUpperCase();
+    const arg = parts.slice(1).join(':').trim();
+    if (cmd === 'ABRIR_RECORRIDO' && window.LernisyRecorrido) {
+      window.LernisyRecorrido.open();
+    } else if (cmd === 'ABRIR_ANO' && window.LernisyRecorrido) {
+      const [stageId, yearId] = arg.split('|');
+      window.LernisyRecorrido.open({ stageId, yearId, subjectId: null });
+    } else if (cmd === 'ABRIR_MATERIA' && window.LernisyRecorrido) {
+      const [stageId, yearId, subjectId] = arg.split('|');
+      window.LernisyRecorrido.open({ stageId, yearId, subjectId });
+    } else if (cmd === 'ABRIR_CUENTA') {
+      openAccountModal();
+    } else if (cmd === 'CAMBIAR_TEMA' && arg) {
+      applyTheme(arg.toLowerCase());
+    }
+  }
+  return clean.replace(actionRegex, '').trim();
+}
+
+async function sendToCaesar(text) {
+  const clean = text.trim();
+  if (!clean) return;
+  caesarInput.value = '';
+  appendCaesarMsg('user', clean);
+  caesarHistory.push({ role: 'user', content: clean });
+
+  const typingId = 'caesar-typing-' + Date.now();
+  appendCaesarMsg('ai typing', t('caesar.thinking'), typingId);
+
+  const nick = localStorage.getItem('Lernisy_nickname');
+  const realName = currentUser && !currentUser.isAnonymous ? (currentUser.displayName || currentUser.email) : null;
+  const userLabel = nick ? `@${nick}` : (realName || 'Estudiante');
+  const progressInfo = window.LernisyRecorrido ? window.LernisyRecorrido.getProgressSummary() : '';
+  const curriculumMap = window.LernisyRecorrido ? window.LernisyRecorrido.getCurriculumOverview() : '';
+
+  const systemPrompt = `Eres Caesar, el profesor de IA agéntico de Lernisy (plataforma educativa de Nibecar Cofeben).
+Tu plataforma hermana en Nibecar Cofeben es Plux (plataforma de viajes), cuyo asistente ahora se llama Newbery (antes se llamaba Pluxy).
+Usuario actual: ${userLabel}. Idioma activo: ${currentLang}.
+Progreso en Recorrido escolar: ${progressInfo}
+Mapa del currículo (nivel: materia(lecciones)): ${curriculumMap}
+
+Sos agéntico: podés guiar al estudiante y ejecutar acciones reales en la app incluyendo estos comandos al final de tu respuesta cuando corresponda:
+- [ACCION:ABRIR_RECORRIDO] -> Abre el módulo Recorrido escolar.
+- [ACCION:ABRIR_ANO:primaria|p1] o [ACCION:ABRIR_ANO:secundaria|s3] -> Abre un año escolar específico.
+- [ACCION:ABRIR_MATERIA:secundaria|s3|matematica] -> Abre una materia específica de un año.
+- [ACCION:ABRIR_CUENTA] -> Abre el panel de Cuenta.
+- [ACCION:CAMBIAR_TEMA:tema] -> Cambia el tema (claro, oscuro, abrasante, esmeralda, grid, starship, minecraft, ares).`;
+
+  try {
+    const res = await fetch(CAESAR_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: [{ role: 'system', content: systemPrompt }, ...caesarHistory.slice(-10)]
+      })
+    });
+    const raw = await res.text();
+    let reply = raw;
+    try {
+      const data = JSON.parse(raw);
+      reply = data.text || data.reply || data.response || data.content || data.choices?.[0]?.message?.content || raw;
+    } catch (_) {}
+
+    const visibleReply = executeCaesarActions(reply || '...');
+    document.getElementById(typingId)?.remove();
+    appendCaesarMsg('ai', visibleReply || 'Listo.');
+    caesarHistory.push({ role: 'assistant', content: visibleReply });
+  } catch (err) {
+    document.getElementById(typingId)?.remove();
+    appendCaesarMsg('ai', 'Error de conexión con Caesar: ' + (err.message || ''));
+  }
+}
+
+window.askCaesarAbout = function (promptText) {
+  modalCaesar.hidden = false;
+  sendToCaesar(promptText);
+};
+
+caesarForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  sendToCaesar(caesarInput.value);
+});
+
+const quickPrompts = {
+  explain: 'Explicame un tema paso a paso con ejemplos claros.',
+  quiz: 'Armame un quiz rápido de 3 preguntas para practicar.',
+  summary: 'Ayudame a resumir un tema de estudio.',
+  code: 'Quiero practicar programación, dame un ejercicio guiado.',
+  lang: 'Quiero practicar un idioma con vos.'
+};
+
+document.querySelectorAll('.quick-chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    const key = chip.dataset.quick;
+    if (quickPrompts[key]) sendToCaesar(quickPrompts[key]);
+  });
+});
+
 // Init
 applyTheme(currentTheme);
 applyLanguage(currentLang);
+updateAvatarUI(localStorage.getItem('Lernisy_photo'));
