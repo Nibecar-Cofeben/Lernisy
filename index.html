@@ -7,11 +7,11 @@
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Orbitron:wght@700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="bg-abrasive" aria-hidden="true"></div>
+<body data-theme="abrasante">
+  <div class="bg-layer" aria-hidden="true"></div>
 
   <div class="top-corner">
     <div class="dropdown-wrap">
@@ -20,13 +20,17 @@
           <circle cx="12" cy="12" r="4"/>
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
         </svg>
-        <span id="theme-label">Abrasante</span>
+        <span id="theme-label" data-i18n="theme.abrasante">Abrasante</span>
       </button>
       <div class="dropdown-menu" id="menu-theme" role="menu">
-        <button class="dropdown-item active" type="button" data-theme="abrasive">Abrasante</button>
-        <button class="dropdown-item" type="button" data-theme="ocean">Océano</button>
-        <button class="dropdown-item" type="button" data-theme="forest">Esmeralda</button>
-        <button class="dropdown-item" type="button" data-theme="night">Noche</button>
+        <button class="dropdown-item" type="button" data-theme="claro"><span class="swatch sw-claro"></span><span data-i18n="theme.claro">Claro</span></button>
+        <button class="dropdown-item" type="button" data-theme="oscuro"><span class="swatch sw-oscuro"></span><span data-i18n="theme.oscuro">Oscuro</span></button>
+        <button class="dropdown-item active" type="button" data-theme="abrasante"><span class="swatch sw-abrasante"></span><span data-i18n="theme.abrasante">Abrasante</span></button>
+        <button class="dropdown-item" type="button" data-theme="esmeralda"><span class="swatch sw-esmeralda"></span><span data-i18n="theme.esmeralda">Esmeralda</span></button>
+        <button class="dropdown-item" type="button" data-theme="grid"><span class="swatch sw-grid"></span><span data-i18n="theme.grid">The Grid</span></button>
+        <button class="dropdown-item" type="button" data-theme="starship"><span class="swatch sw-starship"></span><span data-i18n="theme.starship">Starship</span></button>
+        <button class="dropdown-item" type="button" data-theme="minecraft"><span class="swatch sw-minecraft"></span><span data-i18n="theme.minecraft">Minecraft</span></button>
+        <button class="dropdown-item" type="button" data-theme="ares"><span class="swatch sw-ares"></span><span data-i18n="theme.ares">Ares</span></button>
       </div>
     </div>
 
@@ -39,20 +43,21 @@
         <span id="lang-label">ES</span>
       </button>
       <div class="dropdown-menu" id="menu-lang" role="menu">
-        <button class="dropdown-item active" type="button" data-lang="ES">Español</button>
-        <button class="dropdown-item" type="button" data-lang="EN">English</button>
-        <button class="dropdown-item" type="button" data-lang="PT">Português</button>
-        <button class="dropdown-item" type="button" data-lang="FR">Français</button>
+        <button class="dropdown-item active" type="button" data-lang="es"><span>Español</span><small>ES</small></button>
+        <button class="dropdown-item" type="button" data-lang="en"><span>English</span><small>EN</small></button>
+        <button class="dropdown-item" type="button" data-lang="fr"><span>Français</span><small>FR</small></button>
+        <button class="dropdown-item" type="button" data-lang="de"><span>Deutsch</span><small>DE</small></button>
+        <button class="dropdown-item" type="button" data-lang="it"><span>Italiano</span><small>IT</small></button>
       </div>
     </div>
 
-    <a class="corner-btn account" href="#cuenta" id="btn-account">
+    <button class="corner-btn account" type="button" id="btn-account">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
         <circle cx="12" cy="7" r="4"/>
       </svg>
-      <span>Cuenta</span>
-    </a>
+      <span id="account-btn-label" data-i18n="btn.account">Cuenta</span>
+    </button>
   </div>
 
   <div class="shell">
@@ -64,50 +69,50 @@
       <nav class="menu" aria-label="Menú principal de Lernisy">
         <a class="menu-item span-4 tone-recorrido" href="#recorrido">
           <div class="menu-head">
-            <strong>Recorrido escolar</strong>
+            <strong data-i18n="menu.recorrido.title">Recorrido escolar</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
-          <span class="desc">Tu camino organizado por nivel, materia y objetivos.</span>
+          <span class="desc" data-i18n="menu.recorrido.desc">Tu camino organizado por nivel, materia y objetivos.</span>
         </a>
 
         <a class="menu-item span-2 tone-aulas" href="#aulas">
           <div class="menu-head">
-            <strong>Aulas</strong>
+            <strong data-i18n="menu.aulas.title">Aulas</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
-          <span class="desc">Salones virtuales, grupos y seguimiento.</span>
+          <span class="desc" data-i18n="menu.aulas.desc">Salones virtuales, grupos y seguimiento.</span>
         </a>
 
         <a class="menu-item span-2 tone-cursos" href="#cursos">
           <div class="menu-head">
-            <strong>Cursos y tutoriales</strong>
+            <strong data-i18n="menu.cursos.title">Cursos y tutoriales</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
-          <span class="desc">Idiomas, programación, habilidades y más.</span>
+          <span class="desc" data-i18n="menu.cursos.desc">Idiomas, programación, habilidades y más.</span>
         </a>
 
         <a class="menu-item span-4 tone-juegos" href="#juegos">
           <div class="menu-head">
-            <strong>Juegos y fichas</strong>
+            <strong data-i18n="menu.juegos.title">Juegos y fichas</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
-          <span class="desc">Actividades interactivas, desafíos y práctica rápida.</span>
+          <span class="desc" data-i18n="menu.juegos.desc">Actividades interactivas, desafíos y práctica rápida.</span>
         </a>
 
         <a class="menu-item span-3 tone-tareas" href="#tareas">
           <div class="menu-head">
-            <strong>Tareas</strong>
+            <strong data-i18n="menu.tareas.title">Tareas</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
-          <span class="desc">Entregas, evaluaciones y corrección en un solo lugar.</span>
+          <span class="desc" data-i18n="menu.tareas.desc">Entregas, evaluaciones y corrección en un solo lugar.</span>
         </a>
 
         <a class="menu-item span-3 tone-explorar" href="#explorar">
           <div class="menu-head">
-            <strong>Explorar todo</strong>
+            <strong data-i18n="menu.explorar.title">Explorar todo</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
-          <span class="desc">Talleres, herramientas interactivas y recursos abiertos.</span>
+          <span class="desc" data-i18n="menu.explorar.desc">Talleres, herramientas interactivas y recursos abiertos.</span>
         </a>
       </nav>
     </main>
@@ -117,6 +122,97 @@
     <img src="Teacher.png" alt="Caesar" />
   </button>
 
+  <!-- Modal Cuenta (Firebase Auth real + Nickname vinculado con Plux) -->
+  <div class="modal-backdrop" id="modal-account" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <img src="logo.png" alt="Lernisy" class="modal-logo" />
+          <h2 id="account-title" data-i18n="account.title">Cuenta</h2>
+        </div>
+        <button class="modal-close" id="close-account" type="button" aria-label="Cerrar">×</button>
+      </div>
+
+      <!-- 1. Cuenta Nibecar Cofeben -->
+      <section class="account-block">
+        <div class="block-label" data-i18n="account.nc_title">Cuenta Nibecar Cofeben</div>
+
+        <div id="nc-auth-panel">
+          <div class="tab-row" role="tablist">
+            <button class="tab-btn active" type="button" data-nc-tab="login" data-i18n="account.login">Iniciar sesión</button>
+            <button class="tab-btn" type="button" data-nc-tab="register" data-i18n="account.register">Crear cuenta</button>
+          </div>
+
+          <form class="account-form" id="nc-form">
+            <input type="email" id="nc-email" data-i18n-ph="account.email_ph" placeholder="Correo electrónico" autocomplete="email" required />
+            <input type="password" id="nc-pass" data-i18n-ph="account.pass_ph" placeholder="Contraseña" minlength="6" autocomplete="current-password" required />
+            <input type="password" id="nc-pass2" data-i18n-ph="account.pass2_ph" placeholder="Repetir contraseña" minlength="6" autocomplete="new-password" hidden />
+            <p class="form-msg" id="nc-msg" hidden></p>
+            <button class="btn-primary" type="submit" id="nc-submit" data-i18n="account.login">Iniciar sesión</button>
+          </form>
+
+          <div class="divider"><span data-i18n="account.or">o</span></div>
+
+          <button class="btn-google" type="button" id="btn-google-login">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+            </svg>
+            <span data-i18n="account.google">Continuar con Google</span>
+          </button>
+        </div>
+
+        <div class="nc-logged" id="nc-logged" hidden>
+          <div class="user-row">
+            <div class="user-avatar" id="nc-avatar">U</div>
+            <div class="logged-info">
+              <strong id="nc-user-name">Usuario</strong>
+              <span class="sub-email" id="nc-user-email"></span>
+              <span class="status-pill" data-i18n="account.active_session">Sesión activa en Nibecar Cofeben</span>
+            </div>
+          </div>
+          <button class="btn-ghost" type="button" id="nc-logout" data-i18n="account.logout">Cerrar sesión</button>
+        </div>
+      </section>
+
+      <!-- 2. Nickname (Crear o Importar desde Plux) -->
+      <section class="account-block">
+        <div class="block-label" data-i18n="account.nick_title">Nickname</div>
+
+        <div id="nick-setup">
+          <div class="tab-row" role="tablist">
+            <button class="tab-btn active" type="button" data-nick-tab="create" data-i18n="account.nick_create">Crear nuevo</button>
+            <button class="tab-btn" type="button" data-nick-tab="import" data-i18n="account.nick_import">Importar de Plux</button>
+          </div>
+
+          <form class="account-form" id="nick-form">
+            <div class="nick-input-wrap">
+              <span>@</span>
+              <input type="text" id="nick-input" data-i18n-ph="account.nick_ph" placeholder="tu_nickname" minlength="3" maxlength="24" required />
+            </div>
+            <p class="nick-hint" id="nick-hint" data-i18n="account.nick_hint_create">Elegí tu @usuario único para Lernisy.</p>
+            <p class="form-msg" id="nick-msg" hidden></p>
+            <button class="btn-accent" type="submit" id="nick-submit" data-i18n="account.nick_save">Guardar nickname</button>
+          </form>
+        </div>
+
+        <div class="nick-linked" id="nick-linked" hidden>
+          <div class="logged-info">
+            <strong id="nick-display">@usuario</strong>
+            <span class="status-pill" id="nick-badge" data-i18n="account.nick_active">Nickname activo en Lernisy</span>
+          </div>
+          <button class="btn-ghost" type="button" id="nick-unlink" data-i18n="account.nick_change">Cambiar</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="firebase/firebase-app-compat.js"></script>
+  <script src="firebase/firebase-auth-compat.js"></script>
+  <script src="firebase/firebase-firestore-compat.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
