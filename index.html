@@ -70,6 +70,9 @@
       <nav class="menu" aria-label="Menú principal de Lernisy">
         <a class="menu-item span-4 tone-recorrido" href="#recorrido">
           <div class="menu-head">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
             <strong data-i18n="menu.recorrido.title">Recorrido escolar</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
@@ -78,6 +81,9 @@
 
         <a class="menu-item span-2 tone-aulas" href="#aulas">
           <div class="menu-head">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
             <strong data-i18n="menu.aulas.title">Aulas</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
@@ -86,6 +92,9 @@
 
         <a class="menu-item span-2 tone-cursos" href="#cursos">
           <div class="menu-head">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </span>
             <strong data-i18n="menu.cursos.title">Cursos y tutoriales</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
@@ -94,6 +103,9 @@
 
         <a class="menu-item span-4 tone-juegos" href="#juegos">
           <div class="menu-head">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>
+            </span>
             <strong data-i18n="menu.juegos.title">Juegos y fichas</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
@@ -102,6 +114,9 @@
 
         <a class="menu-item span-3 tone-tareas" href="#tareas">
           <div class="menu-head">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
             <strong data-i18n="menu.tareas.title">Tareas</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
@@ -110,12 +125,41 @@
 
         <a class="menu-item span-3 tone-explorar" href="#explorar">
           <div class="menu-head">
+            <span class="menu-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </span>
             <strong data-i18n="menu.explorar.title">Explorar todo</strong>
             <span class="arrow" aria-hidden="true">→</span>
           </div>
           <span class="desc" data-i18n="menu.explorar.desc">Talleres, herramientas interactivas y recursos abiertos.</span>
         </a>
       </nav>
+
+      <section class="discover-strip" aria-label="Temas para empezar ahora">
+        <div class="discover-label">EXPLORAR AHORA · TEMAS POPULARES</div>
+        <div class="discover-row">
+          <button type="button" class="discover-pill" data-open-subject="secundaria|s1|matematica">
+            <span>Matemática</span>
+            <small>Secundaria</small>
+          </button>
+          <button type="button" class="discover-pill" data-open-subject="secundaria|s1|informatica">
+            <span>Programación</span>
+            <small>Lógica y Web</small>
+          </button>
+          <button type="button" class="discover-pill" data-open-subject="secundaria|s1|ingles">
+            <span>Inglés</span>
+            <small>Todos los años</small>
+          </button>
+          <button type="button" class="discover-pill" data-open-subject="secundaria|s3|fisica">
+            <span>Física</span>
+            <small>3° a 6° Año</small>
+          </button>
+          <button type="button" class="discover-pill" data-caesar-topic="Armame un quiz rápido de cultura general de 3 preguntas.">
+            <span>Quiz con Caesar</span>
+            <small>IA en vivo</small>
+          </button>
+        </div>
+      </section>
     </main>
   </div>
 

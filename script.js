@@ -825,6 +825,23 @@ document.querySelectorAll('.quick-chip').forEach((chip) => {
   });
 });
 
+document.querySelectorAll('[data-open-subject]').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const [stageId, yearId, subjectId] = pill.dataset.openSubject.split('|');
+    if (window.LernisyRecorrido) {
+      window.LernisyRecorrido.open({ stageId, yearId, subjectId });
+    }
+  });
+});
+
+document.querySelectorAll('[data-caesar-topic]').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    if (typeof window.askCaesarAbout === 'function') {
+      window.askCaesarAbout(pill.dataset.caesarTopic);
+    }
+  });
+});
+
 // Init
 applyTheme(currentTheme);
 applyLanguage(currentLang);
