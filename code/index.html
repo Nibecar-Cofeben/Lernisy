@@ -190,6 +190,8 @@
 
                         <!-- Iframe Preview (solo para lecciones Web) -->
                         <iframe class="web-preview-frame" id="previewFrame" sandbox="allow-scripts allow-modals" style="display:none;"></iframe>
+                        <!-- Iframe Sandbox aislado para ejecución JS de consola (sin allow-same-origin) -->
+                        <iframe id="consoleSandboxFrame" sandbox="allow-scripts" style="display:none;" title="Console Sandbox"></iframe>
                     </div>
 
                 </section>

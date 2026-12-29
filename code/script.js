@@ -490,71 +490,198 @@ function runAndValidateLesson() {
     }
 }
 
+function appendConsoleLine(consoleBox, prefix, text, color) {
+    const line = document.createElement('div');
+    if (color) line.style.color = color;
+    if (prefix) {
+        const sp = document.createElement('span');
+        sp.textContent = prefix + ' ';
+        sp.style.color = color || '#38bdf8';
+        line.appendChild(sp);
+    }
+    line.appendChild(document.createTextNode(String(text == null ? '' : text)));
+    consoleBox.appendChild(line);
+}
+
+function applyLessonTestResults(results, pill) {
+    let allPassed = true;
+    results.forEach((passed, idx) => {
+        const reqEl = document.getElementById(`req_${idx}`);
+        if (reqEl) {
+            if (passed) {
+                reqEl.className = 'req-item passed';
+                reqEl.querySelector('i').className = 'fas fa-check-circle';
+            } else {
+                allPassed = false;
+                reqEl.className = 'req-item failed';
+                reqEl.querySelector('i').className = 'fas fa-times-circle';
+            }
+        }
+    });
+    if (allPassed) {
+        pill.style.color = 'var(--accent-emerald)';
+        pill.textContent = '✓ ¡Desafío superado! (+XP)';
+        if (!completedLessons[activeLesson.id]) {
+            completedLessons[activeLesson.id] = true;
+            localStorage.setItem('lernisyCompletedLessons', JSON.stringify(completedLessons));
+            addXp(activeLesson.xp || 30);
+        }
+    } else {
+        pill.style.color = 'var(--accent-amber)';
+        pill.textContent = 'Faltan requisitos por cumplir';
+    }
+}
+
+function buildConsoleCheckSnippet(lessonId, sourceCode) {
+    const srcJson = JSON.stringify(sourceCode || '');
+    if (lessonId === 'log-1') {
+        return `return [__logs.length > 0 && __logs[0].trim().length > 0];`;
+    }
+    if (lessonId === 'log-2') {
+        return `
+            const _nivel = (typeof nivel !== 'undefined') ? nivel : window.nivel;
+            const _leng = (typeof lenguaje !== 'undefined') ? lenguaje : window.lenguaje;
+            return [_nivel === 1, _leng === 'JavaScript', __logs.some(l => String(l).includes('1'))];
+        `;
+    }
+    if (lessonId === 'log-3') {
+        return `
+            const _src = ${srcJson};
+            const _hasEdad = typeof ((typeof edad !== 'undefined') ? edad : window.edad) === 'number';
+            const _hasIfElse = /\\bif\\s*\\(/.test(_src) && /\\belse\\b/.test(_src);
+            const _printedMayor = __logs.some(l => String(l).toLowerCase().includes('mayor'));
+            return [_hasEdad, _hasIfElse, _printedMayor];
+        `;
+    }
+    if (lessonId === 'log-4') {
+        return `
+            const _nums = [1, 2, 3, 4, 5];
+            return [__logs.length >= 5, _nums.every(n => __logs.some(l => String(l).includes(String(n))))];
+        `;
+    }
+    if (lessonId === 'log-5') {
+        return `
+            const _fn = (typeof sumar === 'function') ? sumar : window.sumar;
+            if (typeof _fn !== 'function') return [false, false, false];
+            return [true, _fn(5, 7) === 12, _fn(100, 250) === 350];
+        `;
+    }
+    if (lessonId === 'algo-1') {
+        return `
+            const _fn = (typeof busquedaBinaria === 'function') ? busquedaBinaria : window.busquedaBinaria;
+            if (typeof _fn !== 'function') return [false, false];
+            return [_fn([2, 5, 8, 12, 16], 8) === 2, _fn([10, 20, 30], 99) === -1];
+        `;
+    }
+    return `return [];`;
+}
+
+let _activeSandboxRun = null;
+
 function runConsoleLessonValidation() {
     const code = document.getElementById('codeEditorMain').value;
     const consoleBox = document.getElementById('consoleOutput');
     const pill = document.getElementById('testResultPill');
+    let sandboxFrame = document.getElementById('consoleSandboxFrame');
+    if (!sandboxFrame) {
+        sandboxFrame = document.createElement('iframe');
+        sandboxFrame.id = 'consoleSandboxFrame';
+        sandboxFrame.setAttribute('sandbox', 'allow-scripts');
+        sandboxFrame.style.display = 'none';
+        document.body.appendChild(sandboxFrame);
+    }
 
-    consoleBox.innerHTML = '';
-    const capturedLogs = [];
+    consoleBox.textContent = '';
+    if (_activeSandboxRun && _activeSandboxRun.timer) clearTimeout(_activeSandboxRun.timer);
+    const runId = 'run_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const checkCode = buildConsoleCheckSnippet(activeLesson.id, code);
+    const safeUserCode = code.replace(/<\/script>/gi, '<\\/script>');
 
-    // Sandbox seguro para ejecutar el script del usuario
-    const sandboxScope = {
-        console: {
-            log: (...args) => {
-                const str = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
-                capturedLogs.push(str);
-                consoleBox.innerHTML += `<div><span style="color:#38bdf8;">></span> ${str}</div>`;
-            },
-            error: (...args) => {
-                const str = args.join(' ');
-                consoleBox.innerHTML += `<div style="color:var(--accent-rose);"><span style="color:var(--accent-rose);">✖</span> ${str}</div>`;
-            }
+    const onMsg = (ev) => {
+        if (ev.source !== sandboxFrame.contentWindow) return;
+        const data = ev.data || {};
+        if (data.type !== 'lernisy-console-result' || data.runId !== runId) return;
+        window.removeEventListener('message', onMsg);
+        if (_activeSandboxRun && _activeSandboxRun.timer) clearTimeout(_activeSandboxRun.timer);
+        _activeSandboxRun = null;
+
+        (data.logs || []).forEach(entry => {
+            if (entry.kind === 'error') appendConsoleLine(consoleBox, '✖', entry.text, 'var(--accent-rose)');
+            else appendConsoleLine(consoleBox, '>', entry.text, '');
+        });
+        if (data.error) {
+            appendConsoleLine(consoleBox, '', 'Error de ejecución: ' + data.error, 'var(--accent-rose)');
+            pill.style.color = 'var(--accent-rose)';
+            pill.textContent = 'Error en el código';
+            return;
+        }
+        if (Array.isArray(data.results)) {
+            applyLessonTestResults(data.results, pill);
         }
     };
 
-    try {
-        const runFn = new Function('console', 'window', code);
-        const customWin = {};
-        runFn(sandboxScope.console, customWin);
-
-        // Evaluar testFn de la lección
-        if (activeLesson.testFn) {
-            const results = activeLesson.testFn(capturedLogs, customWin);
-            let allPassed = true;
-
-            results.forEach((passed, idx) => {
-                const reqEl = document.getElementById(`req_${idx}`);
-                if (reqEl) {
-                    if (passed) {
-                        reqEl.className = 'req-item passed';
-                        reqEl.querySelector('i').className = 'fas fa-check-circle';
-                    } else {
-                        allPassed = false;
-                        reqEl.className = 'req-item failed';
-                        reqEl.querySelector('i').className = 'fas fa-times-circle';
-                    }
-                }
-            });
-
-            if (allPassed) {
-                pill.style.color = 'var(--accent-emerald)';
-                pill.innerHTML = '✓ ¡Desafío superado! (+XP)';
-                if (!completedLessons[activeLesson.id]) {
-                    completedLessons[activeLesson.id] = true;
-                    localStorage.setItem('lernisyCompletedLessons', JSON.stringify(completedLessons));
-                    addXp(activeLesson.xp || 30);
-                }
-            } else {
-                pill.style.color = 'var(--accent-amber)';
-                pill.innerHTML = 'Faltan requisitos por cumplir';
-            }
-        }
-    } catch (err) {
-        consoleBox.innerHTML += `<div style="color:var(--accent-rose);">Error de ejecución: ${err.message}</div>`;
+    const timer = setTimeout(() => {
+        window.removeEventListener('message', onMsg);
+        sandboxFrame.srcdoc = '';
+        appendConsoleLine(consoleBox, '✖', 'Tiempo límite excedido (¿posible bucle infinito?).', 'var(--accent-rose)');
         pill.style.color = 'var(--accent-rose)';
-        pill.innerHTML = 'Error en el código';
+        pill.textContent = 'Tiempo agotado';
+        _activeSandboxRun = null;
+    }, 2500);
+
+    _activeSandboxRun = { runId, timer, onMsg };
+    window.addEventListener('message', onMsg);
+
+    sandboxFrame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>
+        (function(){
+            const __runId = ${JSON.stringify(runId)};
+            const __logs = [];
+            const __entries = [];
+            const __fmt = (a) => {
+                if (typeof a === 'object' && a !== null) {
+                    try { return JSON.stringify(a); } catch(_) { return String(a); }
+                }
+                return String(a);
+            };
+            const console = {
+                log: (...args) => {
+                    const s = args.map(__fmt).join(' ');
+                    __logs.push(s);
+                    __entries.push({ kind: 'log', text: s });
+                },
+                error: (...args) => {
+                    __entries.push({ kind: 'error', text: args.map(__fmt).join(' ') });
+                }
+            };
+            try {
+                ${safeUserCode}
+                const __results = (function(){ ${checkCode} })();
+                window.parent.postMessage({ type: 'lernisy-console-result', runId: __runId, logs: __entries, results: __results }, '*');
+            } catch (err) {
+                window.parent.postMessage({ type: 'lernisy-console-result', runId: __runId, logs: __entries, error: String(err && err.message ? err.message : err) }, '*');
+            }
+        })();
+    <\/script></body></html>`;
+}
+
+function buildWebCheckSnippet(lessonId) {
+    if (lessonId === 'web-1') {
+        return `
+            const h1 = document.querySelector('header h1');
+            const p = document.querySelector('main p');
+            return [!!h1 && h1.textContent.trim().length > 0, !!p && p.textContent.trim().length > 0];
+        `;
     }
+    if (lessonId === 'web-2') {
+        return `
+            const caja = document.querySelector('.caja');
+            if (!caja) return [false, false];
+            const style = window.getComputedStyle(caja);
+            const hasRadius = style.borderRadius !== '0px';
+            return [style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent', hasRadius];
+        `;
+    }
+    return `return [];`;
 }
 
 function runWebLessonValidation() {
@@ -563,47 +690,25 @@ function runWebLessonValidation() {
     const jsCode = document.getElementById('codeEditorJs').value;
     const iframe = document.getElementById('previewFrame');
     const pill = document.getElementById('testResultPill');
+    const runId = 'web_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const checkCode = buildWebCheckSnippet(activeLesson.id);
+    const safeJs = jsCode.replace(/<\/script>/gi, '<\\/script>');
 
-    iframe.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${cssCode}</style></head><body>${htmlCode}<script>${jsCode}<\/script></body></html>`;
-
-    setTimeout(() => {
-        try {
-            const doc = iframe.contentDocument || iframe.contentWindow.document;
-            if (activeLesson.testFn) {
-                const results = activeLesson.testFn(doc);
-                let allPassed = true;
-
-                results.forEach((passed, idx) => {
-                    const reqEl = document.getElementById(`req_${idx}`);
-                    if (reqEl) {
-                        if (passed) {
-                            reqEl.className = 'req-item passed';
-                            reqEl.querySelector('i').className = 'fas fa-check-circle';
-                        } else {
-                            allPassed = false;
-                            reqEl.className = 'req-item failed';
-                            reqEl.querySelector('i').className = 'fas fa-times-circle';
-                        }
-                    }
-                });
-
-                if (allPassed) {
-                    pill.style.color = 'var(--accent-emerald)';
-                    pill.innerHTML = '✓ ¡Desafío superado! (+XP)';
-                    if (!completedLessons[activeLesson.id]) {
-                        completedLessons[activeLesson.id] = true;
-                        localStorage.setItem('lernisyCompletedLessons', JSON.stringify(completedLessons));
-                        addXp(activeLesson.xp || 30);
-                    }
-                } else {
-                    pill.style.color = 'var(--accent-amber)';
-                    pill.innerHTML = 'Faltan requisitos por cumplir';
-                }
-            }
-        } catch (e) {
-            console.warn(e);
+    const onMsg = (ev) => {
+        if (ev.source !== iframe.contentWindow) return;
+        const data = ev.data || {};
+        if (data.type !== 'lernisy-web-test' || data.runId !== runId) return;
+        window.removeEventListener('message', onMsg);
+        clearTimeout(timer);
+        if (Array.isArray(data.results)) {
+            applyLessonTestResults(data.results, pill);
         }
-    }, 300);
+    };
+    const timer = setTimeout(() => window.removeEventListener('message', onMsg), 2500);
+    window.addEventListener('message', onMsg);
+
+    const probe = `<script>window.addEventListener('load',function(){try{const __r=(function(){${checkCode}})();window.parent.postMessage({type:'lernisy-web-test',runId:${JSON.stringify(runId)},results:__r},'*');}catch(e){window.parent.postMessage({type:'lernisy-web-test',runId:${JSON.stringify(runId)},results:[]},'*');}});<\/script>`;
+    iframe.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${cssCode}</style></head><body>${htmlCode}<script>${safeJs}<\/script>${probe}</body></html>`;
 }
 
 // ========== 7. GUTTERS Y NÚMEROS DE LÍNEA ==========

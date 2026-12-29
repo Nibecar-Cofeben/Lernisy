@@ -270,10 +270,17 @@ const btnAccountAvatar = document.getElementById('btn-account-avatar');
 const btnAccountIcon = document.getElementById('btn-account-icon');
 
 function updateAvatarUI(photoUrl, fallbackChar = 'U') {
-  const saved = photoUrl || localStorage.getItem('Lernisy_photo');
+  const raw = photoUrl || localStorage.getItem('Lernisy_photo');
+  const saved = (typeof raw === 'string' && /^(https:\/\/|data:image\/)/i.test(raw.trim())) ? raw.trim() : '';
   if (saved) {
-    ncAvatar.innerHTML = `<img src="${saved}" alt="Avatar" />`;
-    btnAccountAvatar.innerHTML = `<img src="${saved}" alt="Avatar" />`;
+    const img1 = document.createElement('img');
+    img1.src = saved;
+    img1.alt = 'Avatar';
+    ncAvatar.replaceChildren(img1);
+    const img2 = document.createElement('img');
+    img2.src = saved;
+    img2.alt = 'Avatar';
+    btnAccountAvatar.replaceChildren(img2);
     btnAccountAvatar.hidden = false;
     btnAccountIcon.hidden = true;
   } else {
@@ -405,12 +412,27 @@ nickForm.addEventListener('submit', async (e) => {
 
   nickSubmit.disabled = true;
   try {
-    await ensureAuthSession();
-    if (!db) return;
+    if (!db || !auth) return;
 
     const realUser = currentUser && !currentUser.isAnonymous ? currentUser : null;
 
     if (nickMode === 'import') {
+      const entered = nickPassInput.value;
+      if (!realUser && !entered) {
+        nickPassWrap.hidden = false;
+        nickPassInput.focus();
+        showMsg(nickMsg, t('account.nick_pass_required'));
+        return;
+      }
+      if (!realUser) {
+        try {
+          await auth.signInWithEmailAndPassword(`${clean}@plux.local`, entered);
+        } catch (authErr) {
+          showMsg(nickMsg, t('account.nick_pass_wrong'));
+          return;
+        }
+      }
+      const activeUser = auth.currentUser || realUser;
       let pluxDoc = await db.collection('plux_usuarios').doc(clean).get();
       if (!pluxDoc.exists) {
         const q = await db.collection('plux_usuarios').where('nickname', '==', clean).limit(1).get();
@@ -423,31 +445,16 @@ nickForm.addEventListener('submit', async (e) => {
       }
 
       const pluxData = pluxDoc.data() || {};
-      if (pluxData.password) {
-        const entered = nickPassInput.value;
-        if (!entered) {
-          nickPassWrap.hidden = false;
-          nickPassInput.focus();
-          showMsg(nickMsg, t('account.nick_pass_required'));
-          return;
-        }
-        const hashed = await hashPassword(entered, 'plux_salt_v1');
-        if (hashed !== pluxData.password && entered !== pluxData.password) {
-          showMsg(nickMsg, t('account.nick_pass_wrong'));
-          return;
-        }
-      }
-
       const finalNick = pluxData.nickname || clean;
-      const docId = realUser ? realUser.uid : finalNick.toLowerCase();
+      const docId = activeUser ? activeUser.uid : finalNick.toLowerCase();
 
       await db.collection('lernisy_usuarios').doc(docId).set({
         nickname: finalNick,
         linkedPlux: true,
         pluxDocId: pluxDoc.id,
-        uid: realUser ? realUser.uid : (pluxData.uid || null),
-        email: realUser ? realUser.email : (pluxData.email || null),
-        photoUrl: pluxData.photoUrl || (realUser ? realUser.photoURL : null),
+        uid: activeUser ? activeUser.uid : (pluxData.uid || null),
+        email: (activeUser && !String(activeUser.email || '').endsWith('@plux.local')) ? activeUser.email : (pluxData.email || null),
+        photoUrl: pluxData.photoUrl || (activeUser ? activeUser.photoURL : null),
         tema: currentTheme,
         idioma: currentLang,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -461,33 +468,43 @@ nickForm.addEventListener('submit', async (e) => {
       nickPassWrap.hidden = true;
       updateNickUI();
     } else {
+      const rawPass = nickPassInput.value;
+      let activeUser = realUser;
+      if (!activeUser) {
+        if (!rawPass || rawPass.length < 8) {
+          nickPassWrap.hidden = false;
+          nickPassInput.focus();
+          showMsg(nickMsg, t('account.nick_pass_short'));
+          return;
+        }
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(`${clean}@plux.local`, rawPass);
+          activeUser = cred.user;
+        } catch (authErr) {
+          if (authErr && authErr.code === 'auth/email-already-in-use') {
+            showMsg(nickMsg, t('account.err_nick_taken'));
+            return;
+          }
+          throw authErr;
+        }
+      }
+
       const existing = await db.collection('lernisy_usuarios').doc(clean).get();
-      if (existing.exists && (!realUser || existing.data().uid !== realUser.uid)) {
+      if (existing.exists && existing.data().uid !== activeUser.uid) {
         showMsg(nickMsg, t('account.err_nick_taken'));
         return;
       }
 
-      let passHash = null;
-      if (nickHasPass.checked) {
-        const rawPass = nickPassInput.value;
-        if (rawPass.length < 4) {
-          showMsg(nickMsg, t('account.nick_pass_short'));
-          return;
-        }
-        passHash = await hashPassword(rawPass, 'plux_salt_v1');
-      }
-
-      const docId = realUser ? realUser.uid : clean;
+      const docId = activeUser ? activeUser.uid : clean;
       const payload = {
         nickname: clean,
         linkedPlux: false,
-        uid: realUser ? realUser.uid : null,
-        email: realUser ? realUser.email : null,
+        uid: activeUser ? activeUser.uid : null,
+        email: (activeUser && !String(activeUser.email || '').endsWith('@plux.local')) ? activeUser.email : null,
         tema: currentTheme,
         idioma: currentLang,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
-      if (passHash) payload.password = passHash;
 
       await db.collection('lernisy_usuarios').doc(docId).set(payload, { merge: true });
 
